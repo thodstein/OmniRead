@@ -1,0 +1,59 @@
+[
+  {
+    "id": "project-gutenberg",
+    "name": "Project Gutenberg",
+    "url": "https://www.gutenberg.org/ebooks.opds/",
+    "opds": "1.2",
+    "language": "en",
+    "license": "Public domain / CC0 catalog metadata",
+    "free": true
+  },
+  {
+    "id": "project-gutenberg-ru",
+    "name": "Project Gutenberg (Russian)",
+    "url": "https://www.gutenberg.org/ebooks/search.opds/?query=l.title%3A%22%22&lang=ru",
+    "opds": "1.2",
+    "language": "ru",
+    "note": "Derived search feed of gutenberg.org entries with lang=ru"
+  },
+  {
+    "id": "standard-ebooks",
+    "name": "Standard Ebooks",
+    "url": "https://standardebooks.org/feeds/opds",
+    "opds": "1.2",
+    "language": "en",
+    "license": "Public domain texts"
+  },
+  {
+    "id": "internet-archive",
+    "name": "Internet Archive Open Library",
+    "url": "https://openlibrary.org/feeds/opds",
+    "opds": "1.2",
+    "language": "en/multi",
+    "license": "Metadata CC0; books vary"
+  },
+  {
+    "id": "wikisource",
+    "name": "Wikisource (via OPDS proxy)",
+    "url": "https://ws-export.wmcloud.org/",
+    "opds": "1.2",
+    "language": "multi",
+    "note": "Toolforge WS Export; feed availability may vary"
+  },
+  {
+    "id": "unglue-it",
+    "name": "Unglue.it",
+    "url": "https://unglue.it/opds/",
+    "opds": "1.2",
+    "language": "en",
+    "license": "CC licensed ebooks"
+  },
+  {
+    "id": "feedbooks-public-domain",
+    "name": "Feedbooks Public Domain",
+    "url": "https://catalog.feedbooks.com/catalog/public_domain.atom",
+    "opds": "1.2",
+    "language": "en/multi",
+    "note": "Legacy catalog, kept as optional"
+  }
+]

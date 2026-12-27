@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "description": "OmniRead agent tooling configuration (CLI + MCP). Only free/open tools; no proprietary MCP servers. Python is forbidden everywhere.",
+  "cli": {
+    "required": ["git", "gh", "java", "cargo", "rustc"],
+    "optional": ["keytool", "node", "cmdline-tools/sdkmanager"],
+    "forbidden_in_hot_path": ["python", "python3", "pip", "tsc"]
+  },
+  "mcp": {
+    "servers": {
+      "filesystem": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "D:/OmniRead"
+        ],
+        "purpose": "read-only project file access when the native tools are not available"
+      },
+      "github": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-github"],
+        "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" },
+        "purpose": "issues/PR/release inspection (optional; gh CLI is the primary path)"
+      }
+    },
+    "notes": [
+      "MCP servers are optional; all OmniRead workflows work with gh/git/adb directly.",
+      "Do not add any MCP server that requires Python or Google Play services.",
+      "In the current OpenCode session only automation/opencode/design_system/browse/visual/rune tools are registered; project_learn is NOT registered — see docs/AGENTS_MEMORY.md."
+    ]
+  },
+  "opencode_plugins_reviewed": [
+    "go_key_rotation.ts (user-level, unrelated to OmniRead)",
+    "web_search.ts (user-level, unrelated to OmniRead)"
+  ]
+}

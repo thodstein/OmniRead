@@ -1,0 +1,40 @@
+name: Sync & validate free catalogs
+
+on:
+  schedule:
+    - cron: "25 19 * * 0" # Sundays 05:25 Asia/Vladivostok — weekly health check of free OPDS/JSON catalogs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalogs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Offline structural validation
+        run: |
+          node -e '
+            const fs=require("fs");
+            const opds=JSON.parse(fs.readFileSync("assets/catalogs/default_opds.json","utf8"));
+            const src=JSON.parse(fs.readFileSync("assets/catalogs/book_sources.json","utf8"));
+            console.log("OPDS entries:",opds.length,"Legado sources:",src.length);'
+      - name: Install Kotlin compiler (to run tools/validate-catalogs.kts)
+        run: |
+          curl -fsSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.2.20/kotlin-compiler-2.2.20.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Online probe of catalog endpoints (non-blocking report)
+        continue-on-error: true
+        run: kotlinc -script tools/validate-catalogs.kts -- --online
+      - name: Hyphenation & rules sanity
+        run: |
+          test -s assets/hyphenation/ru.tex && test -s assets/hyphenation/en-us.tex
+          node -e 'JSON.parse(require("fs").readFileSync("assets/tts_rules/default_ru.json","utf8")); console.log("tts rules ok")'
+          bash tools/verify-assets.sh

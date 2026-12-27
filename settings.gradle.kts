@@ -1,0 +1,24 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "OmniRead"
+
+include(":app")
+include(":core:updater")
+// Further API modules are added with their iterations (see docs/ITERATION_LOG.md):
+// :core:eink-engine, :core:reader-engine, :core:catalog-engine, :core:sync-engine,
+// :core:tts-engine, :core:stt-engine, :core:translate-engine, :core:ai-engine,
+// :core:database, :core:search-engine, :core:utility-engine, :core:auth-sync

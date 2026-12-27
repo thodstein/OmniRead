@@ -1,0 +1,240 @@
+[
+  {
+    "path": "assets/fonts/literata/Literata-Italic[opsz,wght].ttf",
+    "bytes": 902728,
+    "sha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf"
+  },
+  {
+    "path": "assets/fonts/literata/Literata[opsz,wght].ttf",
+    "bytes": 955132,
+    "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf"
+  },
+  {
+    "path": "assets/fonts/literata/OFL.txt",
+    "bytes": 4389,
+    "sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/literata/OFL.txt"
+  },
+  {
+    "path": "assets/fonts/ptserif/OFL.txt",
+    "bytes": 4434,
+    "sha256": "ddf311c28ddf5a5ad9747649837346b67bed9d356789c3072bb27dbce49e514d",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/ptserif/OFL.txt"
+  },
+  {
+    "path": "assets/fonts/ptserif/PT_Serif-Web-Bold.ttf",
+    "bytes": 339996,
+    "sha256": "038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-Bold.ttf"
+  },
+  {
+    "path": "assets/fonts/ptserif/PT_Serif-Web-BoldItalic.ttf",
+    "bytes": 337580,
+    "sha256": "f003788ba08981eb0988b3557a6f224a53dab49c20e283e8b74d5af3c466f8be",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-BoldItalic.ttf"
+  },
+  {
+    "path": "assets/fonts/ptserif/PT_Serif-Web-Italic.ttf",
+    "bytes": 375356,
+    "sha256": "f57e95ff9dc85691a3b2e193f2028db36f6663939a46c0fc4f286d618b80b7ce",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-Italic.ttf"
+  },
+  {
+    "path": "assets/fonts/ptserif/PT_Serif-Web-Regular.ttf",
+    "bytes": 359048,
+    "sha256": "a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-Regular.ttf"
+  },
+  {
+    "path": "assets/fonts/atkinson/AtkinsonHyperlegible-Bold.ttf",
+    "bytes": 55256,
+    "sha256": "5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf"
+  },
+  {
+    "path": "assets/fonts/atkinson/AtkinsonHyperlegible-BoldItalic.ttf",
+    "bytes": 55288,
+    "sha256": "7a46f1b0ef2f64b61065c1a6b5a11fcb9b019b44062d88ba121a083cc39e86bf",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-BoldItalic.ttf"
+  },
+  {
+    "path": "assets/fonts/atkinson/AtkinsonHyperlegible-Italic.ttf",
+    "bytes": 54892,
+    "sha256": "021beda4d3c6edfc78872e436d74009f9a1bcb294331908fe5747c61d3dcc514",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Italic.ttf"
+  },
+  {
+    "path": "assets/fonts/atkinson/AtkinsonHyperlegible-Regular.ttf",
+    "bytes": 54348,
+    "sha256": "7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf"
+  },
+  {
+    "path": "assets/fonts/atkinson/OFL.txt",
+    "bytes": 4352,
+    "sha256": "f32d22b3908fcad2c86a74000614ec22e6a7f66ea7e867e616026a27aebdc143",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/OFL.txt"
+  },
+  {
+    "path": "assets/fonts/jetbrainsmono/JetBrainsMono-Italic[wght].ttf",
+    "bytes": 191556,
+    "sha256": "85ae2a5cd3f56baf1ce1c21a851322c58e3d8fbe8e8ad4a4d090a820dd7fe558",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/JetBrainsMono-Italic%5Bwght%5D.ttf"
+  },
+  {
+    "path": "assets/fonts/jetbrainsmono/JetBrainsMono[wght].ttf",
+    "bytes": 187208,
+    "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+  },
+  {
+    "path": "assets/fonts/jetbrainsmono/OFL.txt",
+    "bytes": 4399,
+    "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+    "license": "OFL-1.1",
+    "source": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt"
+  },
+  {
+    "path": "assets/hyphenation/ru.tex",
+    "bytes": 68421,
+    "sha256": "ce988fcc66e5e29d7474df5ab5b489d3f52a50ebccf570997f992d84221b922a",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-ru.tex)"
+  },
+  {
+    "path": "assets/hyphenation/en-us.tex",
+    "bytes": 34128,
+    "sha256": "f4ffcd96c5cbc886bdad23f95dcae8edc3cd3620eae62f7946eceda97c4e68f8",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-en-us.tex)"
+  },
+  {
+    "path": "assets/hyphenation/en-gb.tex",
+    "bytes": 58474,
+    "sha256": "e95bb4ab350f620c41c231c4785d7bdb4f91949d3e631b30e08b3ead3c340a52",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-en-gb.tex)"
+  },
+  {
+    "path": "assets/hyphenation/de.tex",
+    "bytes": 274609,
+    "sha256": "374ad1ce3263f8a2791ec070ef9b516c532dae64456f3fb656e617e8ae53a9d3",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-de-1996.tex)"
+  },
+  {
+    "path": "assets/hyphenation/fr.tex",
+    "bytes": 30353,
+    "sha256": "526cad6fe8f52fcd3caa3fcaf667cb1740cfc14bca198680e00dc343a84594de",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-fr.tex)"
+  },
+  {
+    "path": "assets/hyphenation/uk.tex",
+    "bytes": 43854,
+    "sha256": "9f57d9593f4b8a93e033f7f9649aaf3abb49d17117cbd987692b626e13374c55",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-uk.tex)"
+  },
+  {
+    "path": "assets/hyphenation/es.tex",
+    "bytes": 42602,
+    "sha256": "6a2e5f39a991a23d1cd8a23dbd0f6fe96a9f07561a6695f4f3320f47030e236c",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-es.tex)"
+  },
+  {
+    "path": "assets/hyphenation/it.tex",
+    "bytes": 5011,
+    "sha256": "6ce56ed6ed2ca7c0688838e366e6595e0429f984f4fc6e96ec045cebb1e76a47",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-it.tex)"
+  },
+  {
+    "path": "assets/hyphenation/pl.tex",
+    "bytes": 34118,
+    "sha256": "83ddbbd21bc06a44bc4f4a4c49c38782e809cff5f026b764c044daa29e818843",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-pl.tex)"
+  },
+  {
+    "path": "assets/hyphenation/tr.tex",
+    "bytes": 5744,
+    "sha256": "9243b6fc1426b07dae71c6136bd7d4a907e01a36ab6326f349ee6c310e6bb2b5",
+    "license": "MIT/LPPL/Unicode (hyph-utf8)",
+    "source": "https://github.com/hyphenation/tex-hyphen (hyph-tr.tex)"
+  },
+  {
+    "path": "assets/ambient/rain.wav",
+    "bytes": 352844,
+    "sha256": "d94b84af21a4562531805b970737c6b160eddf6373f9f272b52521c47917d8fa",
+    "license": "CC0-1.0",
+    "source": "Procedurally generated for OmniRead (filtered noise, seamless envelope), dedicated to public domain"
+  },
+  {
+    "path": "assets/ambient/campfire.wav",
+    "bytes": 352844,
+    "sha256": "76da3da9b0a8b6e516c265f6926c1fbfc21e4c2c01b41bb1cad9baadbffad7ed",
+    "license": "CC0-1.0",
+    "source": "Procedurally generated for OmniRead (brown noise + periodic crackles), dedicated to public domain"
+  },
+  {
+    "path": "assets/ambient/train.wav",
+    "bytes": 352844,
+    "sha256": "6cd957da92501edf2d3d0a7d814ec47538b4ff95694025441f2704538cf847f0",
+    "license": "CC0-1.0",
+    "source": "Procedurally generated for OmniRead (low rumble + periodic rail clack), dedicated to public domain"
+  },
+  {
+    "path": "assets/ambient/library.wav",
+    "bytes": 352844,
+    "sha256": "614e08c5d0acfa32a667a652147150d65b30e01b0e932f96d8f5681545e398be",
+    "license": "CC0-1.0",
+    "source": "Procedurally generated for OmniRead (room tone + clock tick), dedicated to public domain"
+  },
+  {
+    "path": "assets/ambient/brown-noise.wav",
+    "bytes": 352844,
+    "sha256": "f20f726d67452aba624d9c855671c89e3aebaefc39c223010c00be9d17506ca4",
+    "license": "CC0-1.0",
+    "source": "Procedurally generated for OmniRead (brown noise), dedicated to public domain"
+  },
+  {
+    "path": "assets/catalogs/default_opds.json",
+    "bytes": 1602,
+    "sha256": "6625ab8f9379ee980d9c50c92718ef928b7d44da7fa223693d848f2eaa0f1bf6",
+    "license": "MIT",
+    "source": "Compiled for OmniRead from the public OPDS Catalog Guide (github.com/getbookshelves/opds-catalog) list of free OPDS catalogs"
+  },
+  {
+    "path": "assets/catalogs/book_sources.json",
+    "bytes": 1804,
+    "sha256": "c9f396c36abee862064419e3a71ffaae2f1bc4373ba626dbc3df6e1453171157",
+    "license": "MIT",
+    "source": "Authored for OmniRead using the Legado JSON Book Source schema (public-domain sources only)"
+  },
+  {
+    "path": "assets/tts_rules/default_ru.json",
+    "bytes": 1294,
+    "sha256": "6396a53111111badbf69f7ab875e470cc20085f8db12b663d3cd5b11f985eb5f",
+    "license": "MIT",
+    "source": "Authored for OmniRead (stress dictionary, regex cleanup rules for TTS)"
+  }
+]

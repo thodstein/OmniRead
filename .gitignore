@@ -1,0 +1,43 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.cxx/
+
+# Native / Rust
+tools/omni-guard/target/
+**/target/
+*.o
+*.so.tmp
+
+# Signing material — NEVER commit
+*.jks
+*.keystore
+keystore.properties
+.signing/
+.signing-local/
+
+# Model cache / large artifacts
+.models-cache/
+*.onnx
+*.gguf
+*.ggml
+*.bin
+!assets/models_manifest.json
+
+# Vendored donor checkouts are materialised on demand by tools/sync-donors.sh
+third_party/*/
+!third_party/donors.json
+!third_party/README.md
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+scratch/

@@ -1,0 +1,56 @@
+[
+  {
+    "bookSourceName": "Project Gutenberg (legacy search)",
+    "bookSourceUrl": "https://www.gutenberg.org",
+    "bookSourceGroup": "public-domain",
+    "enabled": true,
+    "searchUrl": "https://www.gutenberg.org/ebooks/search/?query={{key}}",
+    "ruleSearch": {
+      "bookList": "li.book-listing",
+      "name": "span.title",
+      "author": "span.subtitle",
+      "bookUrl": "a@href",
+      "coverUrl": "img@src"
+    },
+    "ruleBookInfo": {
+      "name": "h1",
+      "author": "td:contains(Author) a"
+    },
+    "ruleToc": {
+      "chapterList": "table.bibrec td.chapter a",
+      "chapterName": "text",
+      "chapterUrl": "href"
+    },
+    "ruleContent": {
+      "content": "div.about"
+    },
+    "license": "Gutenberg texts are public domain in the US; metadata is free",
+    "note": "HTML structure of gutenberg.org may change; selectors are illustrative and verified by tools/validate-catalogs.kts (offline)."
+  },
+  {
+    "bookSourceName": "Wikisource (ru) search",
+    "bookSourceUrl": "https://ru.wikisource.org",
+    "bookSourceGroup": "public-domain",
+    "enabled": true,
+    "searchUrl": "https://ru.wikisource.org/w/index.php?search={{key}}&ns0=1",
+    "ruleSearch": {
+      "bookList": "li.mw-search-result",
+      "name": "a.mw-search-result-heading",
+      "author": "div.mw-search-result-data",
+      "bookUrl": "a.mw-search-result-heading@href"
+    },
+    "ruleBookInfo": {
+      "name": "h1.firstHeading"
+    },
+    "ruleToc": {
+      "chapterList": "div.mw-parser-output a",
+      "chapterName": "text",
+      "chapterUrl": "href"
+    },
+    "ruleContent": {
+      "content": "div.mw-parser-output"
+    },
+    "license": "CC BY-SA 4.0 / public domain texts",
+    "note": "Legado JSON Book Source schema (schema-compatible fields); user-added sources are supported."
+  }
+]

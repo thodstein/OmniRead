@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "language": "ru",
+  "stressDictionary": {
+    "за́мок": "за́мок",
+    "замо́к": "замо́к",
+    "му́ка": "му́ка",
+    "мука́": "мука́",
+    "а́тлас": "а́тлас",
+    "атла́с": "атла́с"
+  },
+  "skipPatterns": [
+    "\\[\\d+\\]",
+    "\\(\\s*прим\\.\\s*перев\\.\\s*\\)",
+    "\\*+",
+    "_{2,}"
+  ],
+  "pausePatterns": [
+    {
+      "pattern": "\\.\\.\\.",
+      "replacement": ", пауза "
+    },
+    {
+      "pattern": "\\s—\\s",
+      "replacement": ", "
+    }
+  ],
+  "regexRules": [
+    {
+      "name": "abbrev-etc",
+      "pattern": "\\bи т\\. д\\.",
+      "replacement": "и так далее"
+    },
+    {
+      "name": "abbrev-etc2",
+      "pattern": "\\bи т\\. п\\.",
+      "replacement": "и тому подобное"
+    },
+    {
+      "name": "abbrev-ru",
+      "pattern": "\\bг\\.\\s*(?=[А-ЯЁ])",
+      "replacement": "город "
+    },
+    {
+      "name": "digits-year",
+      "pattern": "\\b(1[5-9]\\d{2}|20\\d{2})\\s*г\\.",
+      "replacement": "$1 год"
+    },
+    {
+      "name": "roman-chapter",
+      "pattern": "\\bгл\\.\\s*(\\d+)",
+      "replacement": "глава $1"
+    }
+  ],
+  "numbers": {
+    "decimalSeparator": ",",
+    "readYearsAsYears": true
+  }
+}

@@ -110,7 +110,8 @@ jobs:
                 echo "::error::apksigner verification failed for $apk"
                 exit 1
               fi
-              FPR="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$apk.certs.txt" | head -n1 | tr -d '\r' | tr 'A-F' 'a-f')"
+              sed -E 's/[[:cntrl:]]\[[0-9;]*m//g' "$apk.certs.txt" | sed -n '1,14p'
+              FPR="$(sed -E 's/\x1b\[[0-9;]*m//g' "$apk.certs.txt" | grep -Ei 'signer #1 certificate sha-?256' | head -n1 | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d ': \r' | tr 'A-F' 'a-f' || true)"
               EXPECTED="$(tr -d '[:space:]\r' < app/signing-fingerprint.txt)"
               echo "FPR=$FPR EXPECTED=$EXPECTED"
               if [ -z "$FPR" ]; then echo "::error::No signer fingerprint parsed from $apk.certs.txt"; exit 1; fi

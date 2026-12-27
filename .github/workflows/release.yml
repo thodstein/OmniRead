@@ -28,10 +28,10 @@ jobs:
     name: Policy + asset guard
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -49,10 +49,10 @@ jobs:
       KS_ALIAS: ${{ secrets.KEY_ALIAS }}
       KS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -86,10 +86,12 @@ jobs:
           echo "OMNIREAD_KEYSTORE_PASSWORD=$KS_PASSWORD" >> "$GITHUB_ENV"
           echo "OMNIREAD_KEY_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
           echo "OMNIREAD_KEY_PASSWORD=$KS_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Make gradlew executable
+        run: chmod +x gradlew
       - name: Run unit tests
         run: ./gradlew test --console=plain --no-daemon
       - name: Assemble release variants
-        run: ./gradlew :app:assembleFullRelease :app:assembleEinkLiteRelease :app:assembleUniversalRelease --console=plain --no-daemon
+        run: chmod +x gradlew && ./gradlew :app:assembleFullRelease :app:assembleEinkLiteRelease :app:assembleUniversalRelease --console=plain --no-daemon
       - name: Collect APKs and verify signatures
         run: |
           set -euo pipefail
@@ -121,7 +123,7 @@ jobs:
           else
             echo "server/omnisync-server not present in this release yet (arrives in a later iteration)"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: dist
           path: dist/**
@@ -134,10 +136,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: dist
           path: dist

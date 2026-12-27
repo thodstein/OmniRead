@@ -110,8 +110,11 @@ jobs:
                 echo "::error::apksigner verification failed for $apk"
                 exit 1
               fi
-              sed -E 's/[[:cntrl:]]\[[0-9;]*m//g' "$apk.certs.txt" | sed -n '1,14p'
-              FPR="$(sed -E 's/\x1b\[[0-9;]*m//g' "$apk.certs.txt" | grep -Ei 'signer #1 certificate sha-?256' | head -n1 | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d ': \r' | tr 'A-F' 'a-f' || true)"
+              sed -E 's/[[:cntrl:]]\[[0-9;]*m//g' "$apk.certs.txt" | sed -n '1,6p'
+              # Authoritative signer fingerprint from the APK's v1 (JAR) signature via keytool; apksigner output format varies between build-tools.
+              KEYTOOL="$(command -v keytool || echo "$JAVA_HOME/bin/keytool")"
+              FPR="$("$KEYTOOL" -printcert -jarfile "$apk" 2>/dev/null | grep -i 'SHA256:' | head -n1 | sed 's/.*SHA256: //' | tr -d ': \r' | tr 'A-F' 'a-f' || true)"
+              if [ -z "$FPR" ]; then FPR="$(sed -E 's/\x1b\[[0-9;]*m//g' "$apk.certs.txt" | grep -Ei 'signer #1 certificate sha-?256' | head -n1 | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d ': \r' | tr 'A-F' 'a-f' || true)"; fi
               EXPECTED="$(tr -d '[:space:]\r' < app/signing-fingerprint.txt)"
               echo "FPR=$FPR EXPECTED=$EXPECTED"
               if [ -z "$FPR" ]; then echo "::error::No signer fingerprint parsed from $apk.certs.txt"; exit 1; fi

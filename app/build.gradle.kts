@@ -35,6 +35,9 @@ android {
                 storePassword = ksPass
                 keyAlias = ksAlias
                 keyPassword = ksKeyPass
+                // v1 (JAR) + v2: v1 lets keytool -printcert -jarfile verify the APK signer independently of apksigner's text output.
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }

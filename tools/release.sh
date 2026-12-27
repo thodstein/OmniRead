@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 VERSION=""; NOTES=""; NOPUSH=0; DRY=0
-while [ $# -gt 0 ]; do case "$1" in --notes) NOTES="$2"; shift 2;; --no-push) NOPUSH=1; shift;; --dry-run) DRY=1; shift;; *) VERSION="$1"; shift;; esac; done
+while [ $# -gt 0 ]; do case "$1" in --notes) NOTES="$2"; shift 2;; --notes-file) NOTES="$(cat "$2" 2>/dev/null || true)"; shift 2;; --no-push) NOPUSH=1; shift;; --dry-run) DRY=1; shift;; *) VERSION="$1"; shift;; esac; done
 [ -n "$VERSION" ] || { echo "usage: tools/release.sh X.Y.Z [--notes text] [--no-push] [--dry-run]"; exit 2; }
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || { echo "bad version: $VERSION"; exit 2; }
 TAG="v$VERSION"

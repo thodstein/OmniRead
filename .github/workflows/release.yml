@@ -103,9 +103,17 @@ jobs:
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             for apk in dist/*.apk; do
               echo "== verifying $apk =="
-              "$BT/apksigner" verify --verbose --print-certs "$apk" | tee "$apk.certs.txt" | grep -E 'Verifies|Signer #1 certificate SHA-256 digest'
-              FPR="$(grep 'Signer #1 certificate SHA-256 digest' "$apk.certs.txt" | head -n1 | awk '{print $NF}' | tr 'A-F' 'a-f')"
-              EXPECTED="$(tr -d '[:space:]' < app/signing-fingerprint.txt)"
+              if "$BT/apksigner" verify --verbose --print-certs "$apk" > "$apk.certs.txt" 2>&1; then
+                grep -E 'Verifies|Signer #1 certificate SHA-256' "$apk.certs.txt" || true
+              else
+                cat "$apk.certs.txt" || true
+                echo "::error::apksigner verification failed for $apk"
+                exit 1
+              fi
+              FPR="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$apk.certs.txt" | head -n1 | tr -d '\r' | tr 'A-F' 'a-f')"
+              EXPECTED="$(tr -d '[:space:]\r' < app/signing-fingerprint.txt)"
+              echo "FPR=$FPR EXPECTED=$EXPECTED"
+              if [ -z "$FPR" ]; then echo "::error::No signer fingerprint parsed from $apk.certs.txt"; exit 1; fi
               if [ -n "$EXPECTED" ] && [ "$FPR" != "$EXPECTED" ]; then echo "::error::Signature fingerprint mismatch for $apk: $FPR != $EXPECTED"; exit 1; fi
             done
             echo "SIGNED=true" >> "$GITHUB_ENV"

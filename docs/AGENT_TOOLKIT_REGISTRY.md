@@ -72,6 +72,16 @@
 | `tools/verify-assets.sh` | Проверка `assets/ASSETS_MANIFEST.json` (наличие, SHA-256, неучтённые файлы)              |
 | `tools/ci-local.sh`      | Локальное зеркало CI: guard → assets → JUnit → test-apis → (опц.) Android-сборка         |
 
+## 5а. Статус реализации 13 API (обновляется по итерациям)
+
+| API                                                  | Модуль                             | Статус                                                                                              | Тесты                     |
+| ---------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------- |
+| #7 Auto-Update & Models Mirror                       | `core/updater` + `app/.../updater` | реализован                                                                                          | `UpdaterContractTest` (7) |
+| #8 E-Ink EPD, Stylus & Input                         | `core/eink-engine`                 | реализован (ядро)                                                                                   | `EInkContractTest` (6)    |
+| #12 Book Doctor, Ambient, Smart Context, Diagnostics | `core/utility-engine`              | ядро Book Doctor/Ambient/Smart Context/Health Console реализовано                                   | `UtilityContractTest` (6) |
+| #1–#6, #9–#11, #13                                   | —                                  | запланированы (контракты в `docs/API_CONTRACTS.md`)                                                 | —                         |
+| (движок ридера, не API-контур)                       | `core/reader-engine`               | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8)  |
+
 ## 6. Ревизия среды и плагинов (Шаг 0.2)
 
 - Выполнено: `tools/env-doctor.ps1` (результат зафиксирован в `docs/ITERATION_LOG.md`). Итог: JDK 21, `gh` (thodstein), Rust/cargo-ndk, Android SDK (platforms 35/36/36.1/37, build-tools 35/36, NDK 28.2/30.0, CMake 3.22.1); `gradle`/`kotlinc`/`bash` в PATH отсутствуют (bash доступен как `C:\Program Files\Git\bin\bash.exe`), Node 24 есть как dev-инструмент.

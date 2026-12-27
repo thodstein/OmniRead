@@ -93,7 +93,13 @@ class JdkHttpTransport(
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
             val body = stream?.use { it.readBytes() } ?: ByteArray(0)
-            val hs = c.headerFields.filterKeys { it != null }.mapKeys { it.key }
+            val hs: Map<String, String> =
+                c.headerFields.entries.filter { it.key != null }.associate {
+                    it.key to
+                        it.value.joinToString(
+                            ", ",
+                        )
+                }
             HttpResponse(code, hs, body)
         } finally {
             c.disconnect()
@@ -348,9 +354,11 @@ class UpdateChecker(
 ) {
     fun check(etag: String? = null): Pair<UpdateStatus, String?> {
         return try {
-            val (release, newEtag) =
+            val fetched =
                 GitHubReleasesClient.latestRelease(transport, owner, repo, etag)
                     ?: return UpdateStatus.UpToDate to etag
+            val release = fetched.first ?: return UpdateStatus.UpToDate to etag
+            val newEtag = fetched.second
             if (release.draft) return UpdateStatus.UpToDate to newEtag
             val current = SemVer.parse(currentVersion) ?: return UpdateStatus.Failed("Bad current version: $currentVersion") to newEtag
             val candidate = SemVer.parse(release.tagName) ?: return UpdateStatus.Failed("Bad release tag: ${release.tagName}") to newEtag

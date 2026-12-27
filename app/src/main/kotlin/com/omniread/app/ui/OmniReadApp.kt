@@ -135,10 +135,9 @@ private enum class Tab(
 @Composable
 fun OmniReadApp(updateViewModel: UpdateViewModel = viewModel()) {
     var einkMode by rememberSaveable { mutableStateOf(false) }
+    val systemDark = isSystemInDarkTheme()
     var paletteName by rememberSaveable {
-        mutableStateOf(
-            if (isSystemInDarkTheme()) EditorialTokens.Oled.name else EditorialTokens.Paper.name,
-        )
+        mutableStateOf(if (systemDark) EditorialTokens.Oled.name else EditorialTokens.Paper.name)
     }
     val palette: EditorialPalette = EditorialTokens.all.firstOrNull { it.name == paletteName } ?: EditorialTokens.Paper
     OmniReadTheme(einkMode = einkMode, palette = palette) {

@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 data class UpdateUiState(
-    val phase: Phase = Phase.Idle,
+    val phase: Phase = Phase.IDLE,
     val title: String = "",
     val detail: String = "",
     val progress: Float? = null,

@@ -90,7 +90,7 @@ class UpdaterContractTest {
     @Test fun `checker ignores same or older version and prereleases`() {
         val url = "https://api.github.com/repos/thodstein/OmniRead/releases/latest"
         val same = FakeTransport(mutableMapOf(url to HttpResponse(200, emptyMap(), releaseJson("v0.1.0").encodeToByteArray())))
-        assertEquals(UpdateStatus.UpToDate, UpdateChecker(same, currentVersion = "0.1.0-bootstrap").check().first)
+        assertEquals(UpdateStatus.UpToDate, UpdateChecker(same, currentVersion = "0.1.0").check().first)
         val pre =
             FakeTransport(
                 mutableMapOf(

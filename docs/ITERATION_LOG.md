@@ -14,4 +14,19 @@
 
 **Статус API:** #7 — реализован (JVM-ядро + Android `ApkInstaller`); #1–#6, #8–#13 — контракты зафиксированы в `docs/API_CONTRACTS.md`, модули будут добавлены в итерациях ниже.
 
-**Итерации 1–5 (v0.2.0 … v1.0.0):** выполняются следующими коммитами; каждая запись будет добавляться сюда с фактическим перечнем сделанного и результатами `policy-guard` / `test-apis` / `./gradlew test`.
+---
+
+## v0.2.0 — Итерация 1 (в работе, 2026-12-28)
+
+**Цель по ТЗ:** E-Ink Turbo Mode и `E-Ink EPD, Stylus & Keys API` (№1, №27, №38), всеядный ридер и PDF/DJVU Reflow (№2), типографика/переносы (№11), автопрокрутка (№10), жесты и защита зрения (№19), комиксы/техкниги (№12), Multi-Book Tabs (№29), Book Doctor (№32).
+
+**Сделано в этой итерации (ядро, JVM-тесты):**
+
+- `core/eink-engine` (API #8): `EInkTurboPolicy` (монохром #FFF/#000, рамки 1 dp, 0 анимаций, анти-гостинг каждые N страниц), 9 зон тапа (`TapZoneMap`, профили ONE_HAND/SOFA/TREADMILL), маппинг аппаратных кнопок/медиа/BT-кликеров (`KeyEventMapper`), сглаживание штрихов стилуса и PDF-overlay content stream (`PdfAnnotationLayer`), Reflection-детект OEM EPD-адаптеров с fallback на `GenericEpdAdapter`.
+- `core/utility-engine` (API #12): `BookDoctor` (детект UTF-8/BOM/CP1251/KOI8-R/CP866 + учёт XML-декларации, транскодирование в UTF-8, чистка управляющих символов, ремонт XML-сущностей и незакрытых тегов), `TocGenerator` (HTML h1–h3 и текстовые «Глава/Часть/Chapter/Part», внедрение `<nav id="toc">`), `AmbientMixer` (5 лупов, ducking −12 дБ), `SmartContextEngine` (BT/ночь/Wi-Fi правила), `HealthConsole` (санитизация логов, RTF).
+- `core/reader-engine`: `FormatDetector`, парсеры `FB2` (CP1251/KOI8-R, главы, автор, title), `FB2.ZIP` (потоково из ZIP), `TXT/MD`, `DOCX` (заголовки → главы), `EPUB` (container→OPF→spine→главы), `CBZ/CBT` (натуральная сортировка страниц), `PdfTextExtractor` (несжатые и FlateDecode потоки, `Tj`/`TJ`, явный отказ для сканов → OCR), `Reflow` (колонки, дефис-переносы). DJVU/MOBI/AZW3/CBR детектируются и честно делегируются нативному адаптеру `full`.
+- Тесты: `EInkContractTest` (6), `UtilityContractTest` (6), `ReaderContractTest` (8).
+
+**Ещё не сделано в v0.2.0 (честно):** подключение ридера/Book Doctor/E-Ink-политики к Compose-UI (экраны библиотеки/читалки пока на демо-данных), нативные парсеры DJVU/MOBI/AZW3/CBR, PDF-слой записи в файл, автопрокрутка и жесты в UI, Multi-Book Tabs в UI, распаковка `.fb2.zip` из внешних хранилищ. Будет дополнено следующими коммитами.
+
+**Итерации далее (v0.3.0 … v1.0.0):** API #1, #2–#6, #9–#11, #13 и остальные фичи — по плану `docs/API_CONTRACTS.md`; записи будут добавляться с фактическим перечнем сделанного и результатами `policy-guard` / `test-apis` / `./gradlew test`.

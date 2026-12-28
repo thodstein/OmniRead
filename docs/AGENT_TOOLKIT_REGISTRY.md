@@ -76,11 +76,19 @@
 
 | API                                                  | Модуль                             | Статус                                                                                              | Тесты                     |
 | ---------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------- |
-| #7 Auto-Update & Models Mirror                       | `core/updater` + `app/.../updater` | реализован                                                                                          | `UpdaterContractTest` (7) |
-| #8 E-Ink EPD, Stylus & Input                         | `core/eink-engine`                 | реализован (ядро)                                                                                   | `EInkContractTest` (6)    |
-| #12 Book Doctor, Ambient, Smart Context, Diagnostics | `core/utility-engine`              | ядро Book Doctor/Ambient/Smart Context/Health Console реализовано                                   | `UtilityContractTest` (6) |
-| #1–#6, #9–#11, #13                                   | —                                  | запланированы (контракты в `docs/API_CONTRACTS.md`)                                                 | —                         |
-| (движок ридера, не API-контур)                       | `core/reader-engine`               | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8)  |
+| #1 Unified Book Catalog | `core/catalog-engine` | реализован (OPDS 1.2/2.0, Legado, INPX, MirrorResolver, SeriesRadar, DoH) | `CatalogContractTest` (7) |
+| #2 TTS & Audio | `core/tts-engine` | реализован (правила, диалоги/голоса, караоке, Edge-TTS, Smart Rewind, WAV) | `TtsContractTest` (7) |
+| #3 STT & Whispersync | `core/stt-engine` | реализован (VAD, команды, выравнивание, Audio-to-Book MD/EPUB3) | `SttContractTest` (5) |
+| #4 Offline Translate, OCR & Dict | `core/translate-engine` | реализован (StarDict, DSL, Wiktionary, VocabBuilder, LibreTranslate, ParallelReader); OCR-контракт | `TranslateContractTest` (5) |
+| #5–6 Sync, KOSync, WebDAV, LAN | `core/sync-engine` + `server/omnisync-server` | реализован (HLC/LWW/OR-Set, ProgressMerger, KOSync, WebDAV, SessionStore, LanApi; Ktor-сервер) | `SyncContractTest` (8) + `OmniSyncServerTest` |
+| #7 Auto-Update & Models Mirror | `core/updater` + `app/.../updater` | реализован | `UpdaterContractTest` (7) |
+| #8 E-Ink EPD, Stylus & Input | `core/eink-engine` | реализован (ядро) | `EInkContractTest` (6) |
+| #9 AI Assistant (LAN, spoiler-free) | `core/ai-engine` | реализован (SpoilerGuard, PromptBuilder, OpenAI-compat + SSE, AssistantService) | `AiContractTest` (6) |
+| #10 Backup, Obsidian/Anki & Migrators | `core/database` | реализован (ZIP-бэкап, Obsidian, Anki, KOReader/Moon+/ReadEra, StorageAutopilot) | `DatabaseContractTest` (6) |
+| #11 Semantic Vector & Entity Index | `core/search-engine` | реализован (HashingEmbedder, VectorIndex, BM25-lite, RRF, SpoilerFilter, MemoryDigest, CrossLinkIndex) | `SearchContractTest` (6) |
+| #12 Book Doctor, Ambient, Smart Context, Diagnostics | `core/utility-engine` | ядро Book Doctor/Ambient/Smart Context/Health Console реализовано | `UtilityContractTest` (6) |
+| #13 OmniID Auth & Vault | `core/auth-sync` + `server/omnisync-server` | реализован (Argon2id, HKDF, XChaCha20-Poly1305, VaultEnvelope, RecoveryKey, PairingPayload) | `OmniIdContractTest` (7) |
+| (движок ридера, не API-контур) | `core/reader-engine` | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8) |
 
 ## 6. Ревизия среды и плагинов (Шаг 0.2)
 

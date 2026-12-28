@@ -16,6 +16,18 @@
 
 ---
 
+## v1.0.0 — Итерация 5 (2026-12-29)
+
+**Сделано:**
+- `core/database` (API #10): BookIdentity (sha256/fuzzy/anchor), BackupWriter/Reader (ZIP schema 1, строгий отказ чужих архивов), ObsidianExporter (YAML frontmatter + группировка по книгам + обратный парсер), AnkiExporter (TSV/JSON + парсер), Koreader/MoonReader/ReadEra-миграторы, StorageAutopilot. 6 тестов.
+- `core/search-engine` (API #11): HashingEmbedder (FNV-1a, униграммы/триграммы/биграммы), VectorIndex (косинус), LexicalIndex (BM25-lite), HybridSearch (RRF), EntityExtractor + SpoilerFilter (глоссарий/карта глав до позиции чтения), MemoryDigest, CrossLinkIndex. 6 тестов.
+- Гейты: `./gradlew test` — 104 теста OK; `test-apis.sh` — PASS (13 API circuits, 0 PENDING); `policy-guard.sh` PASS (179 файлов); `verify-assets.sh` PASS (34 записи).
+- Релиз v1.0.0: `OmniRead-arm64-v8a.apk`, `OmniRead-eink-lite.apk`, `OmniRead-universal.apk`, `omnisync-server.zip`, `SHA256SUMS.txt`.
+
+**Честные ограничения:** нативные JNI `.so` (Sherpa-ONNX, whisper.cpp, RHVoice, Bergamot, PaddleOCR, llama.cpp, sqlite-vec), UI-экраны каталога/TTS/STT/перевода/ассистента/OmniID, Android Auto `MediaLibraryService`, Glance-виджет, Quote Cards Studio, биометрическая полка, персистентность OmniSyncStore, PDF/DJVU/MOBI/AZW3/CBR-нативные движки — следующие шаги.
+
+---
+
 ## v0.5.0 — Итерация 4 (2026-12-29)
 
 **Сделано:**

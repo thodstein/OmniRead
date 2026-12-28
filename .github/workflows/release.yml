@@ -126,14 +126,14 @@ jobs:
           fi
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
-      - name: Build OmniSync server (if present)
+      - name: Build OmniSync server
         run: |
-          if [ -x server/omnisync-server/gradlew ]; then
-            (cd server/omnisync-server && ./gradlew installDist --console=plain --no-daemon)
-            cp server/omnisync-server/build/install/omnisync-server/lib/*.jar dist/ 2>/dev/null || true
-            (cd server/omnisync-server && zip -qr "$GITHUB_WORKSPACE/dist/omnisync-server.zip" build/install/omnisync-server) || true
+          if [ -d server/omnisync-server ]; then
+            ./gradlew :server:omnisync-server:installDist --console=plain --no-daemon
+            (cd server/omnisync-server/build/install && zip -qr "$GITHUB_WORKSPACE/dist/omnisync-server.zip" omnisync-server)
+            ls -la dist/omnisync-server.zip
           else
-            echo "server/omnisync-server not present in this release yet (arrives in a later iteration)"
+            echo "server/omnisync-server not present in this release"
           fi
       - uses: actions/upload-artifact@v5
         with:

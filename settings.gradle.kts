@@ -24,3 +24,7 @@ include(":core:reader-engine")
 // Further API modules are added with their iterations (see docs/ITERATION_LOG.md):
 // :core:catalog-engine, :core:sync-engine, :core:tts-engine, :core:stt-engine,
 // :core:translate-engine, :core:ai-engine, :core:database, :core:search-engine, :core:auth-sync
+include(":core:catalog-engine")
+include(":core:sync-engine")
+include(":core:auth-sync")
+include(":server:omnisync-server")

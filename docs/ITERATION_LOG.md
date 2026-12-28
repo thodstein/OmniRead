@@ -16,6 +16,18 @@
 
 ---
 
+## v0.3.0 — Итерация 2 (2026-12-29)
+
+**Сделано:**
+- `core/catalog-engine` (API #1): OPDS 1.2/2.0 парсеры, Legado JSON Book Sources + rule engine, `.inpx` ZIP-индекс с токенным поиском, `MirrorResolver` (cooldown/health), `SeriesRadar`, `DohCodec` (RFC 8484). 7 тестов.
+- `core/sync-engine` (API #5–6): HLC, LWW, add-wins OR-Set (observed-remove), `ProgressMerger` (порог 0.5%, «Машина времени» 20 позиций, конфликт-баннер), KOSync-протокол, WebDAV-клиент, `SyncOutbox` с backoff, `SessionStore`/`LanApi`. 8 тестов.
+- `core/auth-sync` (API #13): Argon2id (BouncyCastle), HKDF-SHA256, собственная реализация XChaCha20-Poly1305 (тест-вектор RFC 8439), `OmniId.deriveKeys` (AuthKey/VaultKey/AuthProof), `VaultEnvelope`/`VaultClient`/`InMemoryVaultBackend`, `RecoveryKey` (24 слова), `PairingPayload` (QR TTL 120 c). 7 тестов.
+- `server/omnisync-server` (Kotlin Ktor CIO): zero-knowledge auth (register/login/refresh с ротацией), vault PUT/GET/list, сессии, шлюз KOSync (`/kosync/users/create|auth`, `/kosync/sync`), LAN Web-Reader API (`/api/health`, `/api/auth/login`, `/api/books`, `/api/upload`, `/api/books/{id}/file`, `/api/progress/{id}`, `/api/notes`). 2 интеграционных сценария `testApplication`; в релизе — `omnisync-server.zip`.
+- `settings.gradle.kts` дополнен модулями; release.yml собирает сервер из корневого Gradle.
+- Гейты: policy-guard PASS, JVM-тесты зелёные, `test-apis.sh` — 6 из 12 API-модулей готовы, 6 PENDING (итерации 3–5).
+
+---
+
 ## v0.2.0 — Итерация 1 (в работе, 2026-12-28)
 
 **Цель по ТЗ:** E-Ink Turbo Mode и `E-Ink EPD, Stylus & Keys API` (№1, №27, №38), всеядный ридер и PDF/DJVU Reflow (№2), типографика/переносы (№11), автопрокрутка (№10), жесты и защита зрения (№19), комиксы/техкниги (№12), Multi-Book Tabs (№29), Book Doctor (№32).

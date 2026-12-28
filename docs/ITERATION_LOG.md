@@ -16,6 +16,16 @@
 
 ---
 
+## v0.4.0 — Итерация 3 (2026-12-29)
+
+**Сделано:**
+- `core/tts-engine` (API #2): TTS-правила с Unicode `\b` (фикс кириллицы), диалоги и голоса, караоке-таймлайн, протокол Edge-TTS (config/SSML/бинарные фреймы/word boundaries), Smart Rewind state machine (ducking/откат 5 с), WAV-экспорт и план глав, VoiceCatalog (einkLite без Sherpa-ONNX). 7 тестов.
+- `core/stt-engine` (API #3): VAD 16 кГц (энергия+ZCR), 9 голосовых команд со слотами, Whispersync-выравнивание, Audio-to-Book в Markdown и EPUB3 (собственный ZIP-writer), NativeSttEngine-адаптер с честной деградацией. 5 тестов.
+- `core/ai-engine` (API #9): SpoilerGuard (контекст только до позиции + проверка futureProbes), PromptBuilder (пересказ/персонажи/вопрос), OpenAI-совместимый LAN-клиент (models/chat + SSE), AssistantService (local → LAN, всегда spoiler-guard). 6 тестов.
+- Гейты: policy-guard PASS, JVM-тесты зелёные; `test-apis.sh` — 9/12 модулей, PENDING: translate, database, search.
+
+---
+
 ## v0.3.0 — Итерация 2 (2026-12-29)
 
 **Сделано:**

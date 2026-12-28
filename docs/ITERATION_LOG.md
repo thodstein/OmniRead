@@ -16,6 +16,15 @@
 
 ---
 
+## v0.5.0 — Итерация 4 (2026-12-29)
+
+**Сделано:**
+- `core/translate-engine` (API #4): StarDict (ifo/idx/dict, gzip/dictzip, 32/64-bit offsets), DSL, Wiktionary JSONL, DictionaryStore, VocabBuilder (статусы/контексты/частотность/% понятности), DictionaryTranslator, LibreTranslate-клиент, FallbackTranslator, TranslationCache (LRU), ParallelReader; OcrEngine-контракт с честной недоступностью. 5 тестов.
+- UI-интеграция: `BookRepository` + встроенный `app/src/main/assets/books/onegin.fb2` (windows-1251); «Библиотека» показывает реальные метаданные; «Читалка» — постраничный текст из reader-engine, 9-зонные тапы (`TapZoneMap`), кегль, счётчик страниц; Настройки → Book Doctor (диагностика CP1251 FB2).
+- Гейты: policy-guard PASS, app compile/unit tests OK; `test-apis.sh` — 10/12, PENDING: API #10 (database), #11 (search).
+
+---
+
 ## v0.4.0 — Итерация 3 (2026-12-29)
 
 **Сделано:**

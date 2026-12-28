@@ -92,6 +92,9 @@ kotlin {
 
 dependencies {
     implementation(project(":core:updater"))
+    implementation(project(":core:eink-engine"))
+    implementation(project(":core:utility-engine"))
+    implementation(project(":core:reader-engine"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)

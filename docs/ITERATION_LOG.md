@@ -16,9 +16,24 @@
 
 ---
 
+## v1.1.0 — Итерация 6 (2026-12-30)
+
+**Сделано:**
+
+- `core/quote-cards` — Quote Cards Studio (фича #30): SVG-карточки 1080×1350, 5 тем включая монохром e-ink, автоподбор кегля, переносы/выключка, экранирование, share-текст, имена файлов. 5 тестов.
+- `core/reader-engine`: MOBI/AZW3 (PalmDB + PalmDOC + LZ77 + EXTH + кодировки + главы по pagebreak), CBR через junrar (LGPL, temp-каталог, натуральная сортировка); корректная детекция azw3. 4 теста (`MobiFormatTest`).
+- `server/omnisync-server`: персистентность `OmniSyncStore` в JSON-файл (`OMNISYNC_DATA`), атомарная запись, загрузка пользователей/vault/сессий/KOSync/книг/заметок/прогресса, устойчивость к порче файла. `ServerPersistenceTest`.
+- Android UI: вкладка «Инструменты» — Поиск (RRF), Словарь/VocabBuilder, Spoiler-free ассистент, Quote Cards с WebView-превью и шарингом SVG, Экспорт (ZIP/Anki/Obsidian), OmniID (RecoveryKey + pairing), Каталог (OPDS по сети), Скрытая полка (BiometricPrompt).
+- Android-интеграции: Glance-виджет (`ReaderWidget`), Quick Settings tile (`ReaderTileService`), Media3 `MediaLibraryService` (`ReaderMediaService`) для Android Auto, `MainActivity` на FragmentActivity, новые разрешения/сервисы/ресивер и `widget_initial.xml`.
+- Документы: `docs/OPENSOURCE_ANALOGS_v1.1.md` (анализ доноров и GitHub-аналогов), `THIRD_PARTY_NOTICES.md` (junrar/Glance/Media3/Biometric/Guava), `docs/releases/v1.1.0.md`.
+- Гейты: `./gradlew test :app:assembleFullDebug` — 96 тестов OK; `test-apis.sh` PASS (13 API); `policy-guard.sh` PASS (193 файла); `verify-assets.sh` PASS (34).
+
+---
+
 ## v1.0.0 — Итерация 5 (2026-12-29)
 
 **Сделано:**
+
 - `core/database` (API #10): BookIdentity (sha256/fuzzy/anchor), BackupWriter/Reader (ZIP schema 1, строгий отказ чужих архивов), ObsidianExporter (YAML frontmatter + группировка по книгам + обратный парсер), AnkiExporter (TSV/JSON + парсер), Koreader/MoonReader/ReadEra-миграторы, StorageAutopilot. 6 тестов.
 - `core/search-engine` (API #11): HashingEmbedder (FNV-1a, униграммы/триграммы/биграммы), VectorIndex (косинус), LexicalIndex (BM25-lite), HybridSearch (RRF), EntityExtractor + SpoilerFilter (глоссарий/карта глав до позиции чтения), MemoryDigest, CrossLinkIndex. 6 тестов.
 - Гейты: `./gradlew test` — 104 теста OK; `test-apis.sh` — PASS (13 API circuits, 0 PENDING); `policy-guard.sh` PASS (179 файлов); `verify-assets.sh` PASS (34 записи).
@@ -31,6 +46,7 @@
 ## v0.5.0 — Итерация 4 (2026-12-29)
 
 **Сделано:**
+
 - `core/translate-engine` (API #4): StarDict (ifo/idx/dict, gzip/dictzip, 32/64-bit offsets), DSL, Wiktionary JSONL, DictionaryStore, VocabBuilder (статусы/контексты/частотность/% понятности), DictionaryTranslator, LibreTranslate-клиент, FallbackTranslator, TranslationCache (LRU), ParallelReader; OcrEngine-контракт с честной недоступностью. 5 тестов.
 - UI-интеграция: `BookRepository` + встроенный `app/src/main/assets/books/onegin.fb2` (windows-1251); «Библиотека» показывает реальные метаданные; «Читалка» — постраничный текст из reader-engine, 9-зонные тапы (`TapZoneMap`), кегль, счётчик страниц; Настройки → Book Doctor (диагностика CP1251 FB2).
 - Гейты: policy-guard PASS, app compile/unit tests OK; `test-apis.sh` — 10/12, PENDING: API #10 (database), #11 (search).
@@ -40,6 +56,7 @@
 ## v0.4.0 — Итерация 3 (2026-12-29)
 
 **Сделано:**
+
 - `core/tts-engine` (API #2): TTS-правила с Unicode `\b` (фикс кириллицы), диалоги и голоса, караоке-таймлайн, протокол Edge-TTS (config/SSML/бинарные фреймы/word boundaries), Smart Rewind state machine (ducking/откат 5 с), WAV-экспорт и план глав, VoiceCatalog (einkLite без Sherpa-ONNX). 7 тестов.
 - `core/stt-engine` (API #3): VAD 16 кГц (энергия+ZCR), 9 голосовых команд со слотами, Whispersync-выравнивание, Audio-to-Book в Markdown и EPUB3 (собственный ZIP-writer), NativeSttEngine-адаптер с честной деградацией. 5 тестов.
 - `core/ai-engine` (API #9): SpoilerGuard (контекст только до позиции + проверка futureProbes), PromptBuilder (пересказ/персонажи/вопрос), OpenAI-совместимый LAN-клиент (models/chat + SSE), AssistantService (local → LAN, всегда spoiler-guard). 6 тестов.
@@ -50,6 +67,7 @@
 ## v0.3.0 — Итерация 2 (2026-12-29)
 
 **Сделано:**
+
 - `core/catalog-engine` (API #1): OPDS 1.2/2.0 парсеры, Legado JSON Book Sources + rule engine, `.inpx` ZIP-индекс с токенным поиском, `MirrorResolver` (cooldown/health), `SeriesRadar`, `DohCodec` (RFC 8484). 7 тестов.
 - `core/sync-engine` (API #5–6): HLC, LWW, add-wins OR-Set (observed-remove), `ProgressMerger` (порог 0.5%, «Машина времени» 20 позиций, конфликт-баннер), KOSync-протокол, WebDAV-клиент, `SyncOutbox` с backoff, `SessionStore`/`LanApi`. 8 тестов.
 - `core/auth-sync` (API #13): Argon2id (BouncyCastle), HKDF-SHA256, собственная реализация XChaCha20-Poly1305 (тест-вектор RFC 8439), `OmniId.deriveKeys` (AuthKey/VaultKey/AuthProof), `VaultEnvelope`/`VaultClient`/`InMemoryVaultBackend`, `RecoveryKey` (24 слова), `PairingPayload` (QR TTL 120 c). 7 тестов.

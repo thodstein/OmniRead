@@ -15,5 +15,6 @@ kotlin {
 
 dependencies {
     implementation(project(":core:utility-engine"))
+    implementation(libs.junrar)
     testImplementation(libs.junit)
 }

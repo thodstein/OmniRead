@@ -89,6 +89,7 @@
 | #12 Book Doctor, Ambient, Smart Context, Diagnostics | `core/utility-engine` | ядро Book Doctor/Ambient/Smart Context/Health Console реализовано | `UtilityContractTest` (6) |
 | #13 OmniID Auth & Vault | `core/auth-sync` + `server/omnisync-server` | реализован (Argon2id, HKDF, XChaCha20-Poly1305, VaultEnvelope, RecoveryKey, PairingPayload) | `OmniIdContractTest` (7) |
 | (движок ридера, не API-контур) | `core/reader-engine` | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8) |
+| (движок карточек, фича #30) | `core/quote-cards` | Quote Cards Studio: SVG 1080×1350, 5 тем, автоподбор кегля, share-текст | `QuoteCardsTest` (5) |
 
 ## 6. Ревизия среды и плагинов (Шаг 0.2)
 

@@ -6,6 +6,7 @@ import org.w3c.dom.Element
 import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
 import java.util.zip.Inflater
@@ -76,7 +77,7 @@ object FormatDetector {
         if (bytes.size > 60 &&
             String(bytes, 60, minOf(8, bytes.size - 60), StandardCharsets.ISO_8859_1).startsWith("BOOKMOBI")
         ) {
-            return BookFormat.MOBI
+            return if (byFileName(name) == BookFormat.AZW3) BookFormat.AZW3 else BookFormat.MOBI
         }
         if (bytes.size >= 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
             val byName = byFileName(name)
@@ -156,10 +157,12 @@ object BookParser {
             BookFormat.EPUB -> parseEpub(bytes)
             BookFormat.PDF -> PdfTextExtractor.extract(bytes)
             BookFormat.CBZ, BookFormat.CBT -> parseComic(bytes, format)
-            BookFormat.DJVU, BookFormat.MOBI, BookFormat.AZW3, BookFormat.CBR ->
+            BookFormat.MOBI, BookFormat.AZW3 -> parseMobi(bytes, format)
+            BookFormat.CBR -> parseCbr(bytes)
+            BookFormat.DJVU ->
                 throw UnsupportedFormatException(
                     format,
-                    "decoded by the native full-flavor adapter (MuPDF/libmobi/unrar); JVM core only detects the container",
+                    "decoded by the native full-flavor adapter (MuPDF/DjVuLibre); JVM core only detects the container",
                 )
         }
 
@@ -404,6 +407,175 @@ object BookParser {
         }
         if (chapters.isEmpty()) throw BookParseException("EPUB spine has no readable content")
         return BookDocument(title, author, BookFormat.EPUB, chapters, notes = listOf("opf:$opfPath"))
+    }
+
+    private fun be16(
+        b: ByteArray,
+        o: Int,
+    ): Int = ((b[o].toInt() and 0xFF) shl 8) or (b[o + 1].toInt() and 0xFF)
+
+    private fun be32(
+        b: ByteArray,
+        o: Int,
+    ): Int =
+        ((b[o].toInt() and 0xFF) shl 24) or ((b[o + 1].toInt() and 0xFF) shl 16) or ((b[o + 2].toInt() and 0xFF) shl 8) or
+            (b[o + 3].toInt() and 0xFF)
+
+    private fun palmdocDecompress(data: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream()
+        var i = 0
+        while (i < data.size) {
+            val c = data[i++].toInt() and 0xFF
+            when {
+                c == 0 -> out.write(0)
+                c <= 8 -> {
+                    for (j in 0 until c) if (i < data.size) out.write(data[i++].toInt())
+                }
+                c <= 0x7F -> out.write(c)
+                c <= 0xBF -> {
+                    if (i < data.size) {
+                        val pair = (c shl 8) or (data[i++].toInt() and 0xFF)
+                        val dist = (pair shr 3) and 0x7FF
+                        val len = (pair and 7) + 3
+                        for (k in 0 until len) {
+                            val cur = out.toByteArray()
+                            if (dist in 1..cur.size) out.write(cur[cur.size - dist].toInt())
+                        }
+                    }
+                }
+                else -> {
+                    out.write(0x20)
+                    out.write(c xor 0x80)
+                }
+            }
+        }
+        return out.toByteArray()
+    }
+
+    /** PalmDB/PalmDOC + MOBI/AZW3 (KF8) text extraction: compression 1/2, UTF-8/CP1252, EXTH title/author. */
+    private fun parseMobi(
+        bytes: ByteArray,
+        format: BookFormat,
+    ): BookDocument {
+        if (bytes.size < 86) throw BookParseException("MOBI file too small")
+        val type = String(bytes, 60, 8, StandardCharsets.ISO_8859_1)
+        if (!type.startsWith("BOOKMOBI")) throw BookParseException("Not a MOBI/AZW3 PalmDB")
+        val recCount = be16(bytes, 76)
+        if (recCount < 2) throw BookParseException("MOBI has no records")
+        val offsets = IntArray(recCount) { be32(bytes, 78 + it * 8).coerceIn(0, bytes.size) }
+
+        fun record(i: Int): ByteArray {
+            val s = offsets[i]
+            val e = if (i + 1 < recCount) offsets[i + 1] else bytes.size
+            if (e <= s) return ByteArray(0)
+            return bytes.copyOfRange(s, e)
+        }
+        val rec0 = record(0)
+        if (rec0.size < 16) throw BookParseException("MOBI record 0 truncated")
+        val compression = be16(rec0, 0)
+        val textLength = be32(rec0, 4)
+        val textRecords = be16(rec0, 8).let { if (it in 1..recCount - 1) it else recCount - 1 }
+        val mobiOff = 16
+        val hasMobi = rec0.size >= mobiOff + 132 && String(rec0, mobiOff, 4, StandardCharsets.ISO_8859_1) == "MOBI"
+        val encoding = if (hasMobi) be32(rec0, mobiOff + 12) else 1252
+        val charset = if (encoding == 65001) StandardCharsets.UTF_8 else Charset.forName("windows-1252")
+        var title = ""
+        var author = ""
+        if (hasMobi) {
+            val mobiLen = be32(rec0, mobiOff + 4)
+            val nameOff = be32(rec0, mobiOff + 84)
+            val nameLen = be32(rec0, mobiOff + 88)
+            if (nameOff > 0 && nameLen in 1..(rec0.size - nameOff)) title = String(rec0, nameOff, nameLen, charset).trim('\u0000', ' ')
+            val exthFlags = be32(rec0, mobiOff + 128)
+            if ((exthFlags and 0x40) != 0 && mobiLen > 0) {
+                var p = mobiOff + mobiLen
+                if (p + 12 <= rec0.size && String(rec0, p, 4, StandardCharsets.ISO_8859_1) == "EXTH") {
+                    val count = be32(rec0, p + 8)
+                    p += 12
+                    for (k in 0 until count) {
+                        if (p + 8 > rec0.size) break
+                        val t = be32(rec0, p)
+                        val len = be32(rec0, p + 4)
+                        if (len < 8 || p + len > rec0.size) break
+                        val data = String(rec0, p + 8, len - 8, charset).trim('\u0000')
+                        if (t == 100 && author.isBlank()) author = data
+                        if (t == 503 && title.isBlank()) title = data
+                        p += len
+                    }
+                }
+            }
+        }
+        val text = StringBuilder()
+        for (i in 1..minOf(textRecords, recCount - 1)) {
+            val raw = record(i)
+            val data =
+                when (compression) {
+                    1 -> raw
+                    2 -> palmdocDecompress(raw)
+                    else -> throw UnsupportedFormatException(format, "unsupported MOBI compression $compression")
+                }
+            text.append(String(data, charset))
+        }
+        val html = if (textLength in 1..text.length) text.substring(0, textLength) else text.toString()
+        if (html.isBlank()) throw BookParseException("MOBI has no text")
+        val chunks = html.split(Regex("(?i)<mbp:pagebreak[^>]*/?>|<hr[^>]*>")).map { it.trim() }.filter { it.isNotEmpty() }
+        val chapters = ArrayList<Chapter>()
+        chunks.forEachIndexed { i, chunk ->
+            val textBody = stripHtml(chunk)
+            if (textBody.isNotBlank()) {
+                val heading =
+                    Regex(
+                        "(?is)<h[1-3][^>]*>(.*?)</h[1-3]>",
+                    ).find(chunk)?.groupValues?.get(1)?.let { stripHtml(it) }?.takeIf { it.isNotBlank() }
+                        ?: "Глава ${i + 1}"
+                chapters += Chapter(heading, textBody)
+            }
+        }
+        if (chapters.isEmpty()) throw BookParseException("MOBI has no readable text")
+        return BookDocument(title.ifBlank { "MOBI" }, author, format, chapters, notes = listOf("compression:$compression"))
+    }
+
+    /** CBR = RAR archive with comic images; extracted via junrar (pure Java) into a temp directory and indexed naturally. */
+    private fun parseCbr(bytes: ByteArray): BookDocument {
+        val archive = File.createTempFile("omniread-cbr-", ".cbr")
+        val dir =
+            java.nio.file.Files
+                .createTempDirectory("omniread-cbr-")
+                .toFile()
+        try {
+            archive.writeBytes(bytes)
+            try {
+                com.github.junrar.Junrar
+                    .extract(archive, dir)
+            } catch (e: Exception) {
+                throw BookParseException("CBR extract failed: ${e.message}", e)
+            }
+            val names =
+                dir
+                    .walkTopDown()
+                    .filter { it.isFile && Regex("\\.(png|jpe?g|webp|gif|bmp)$", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }
+                    .map { it.relativeTo(dir).path.replace('\\', '/') }
+                    .sortedWith(
+                        compareBy({ if (it.contains('/')) it.substringBeforeLast('/') else "" }, {
+                            it.substringAfterLast('/').filter { c -> c.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE
+                        }, { it }),
+                    ).toList()
+            if (names.isEmpty()) throw BookParseException("CBR archive has no images")
+            return BookDocument(
+                names.first().substringAfterLast('/'),
+                "",
+                BookFormat.CBR,
+                names.mapIndexed {
+                    i,
+                    n,
+                    ->
+                    Chapter(n, "image:$n", isHtml = false)
+                },
+            )
+        } finally {
+            archive.delete()
+            dir.deleteRecursively()
+        }
     }
 
     private fun parseComic(

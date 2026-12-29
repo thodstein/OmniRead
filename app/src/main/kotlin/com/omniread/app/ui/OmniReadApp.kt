@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -87,6 +88,7 @@ private enum class Tab(
 ) {
     LIBRARY("Библиотека", Icons.Filled.Home),
     READER("Читалка", Icons.Filled.List),
+    TOOLS("Инструменты", Icons.Filled.Search),
     SETTINGS("Настройки", Icons.Filled.Settings),
 }
 
@@ -134,6 +136,7 @@ fun OmniReadApp(updateViewModel: UpdateViewModel = viewModel()) {
                             tab = Tab.READER
                         }
                     Tab.READER -> ReaderScreen(repo, selectedBook)
+                    Tab.TOOLS -> ToolsScreen(repo)
                     Tab.SETTINGS ->
                         SettingsScreen(
                             einkMode = einkMode,

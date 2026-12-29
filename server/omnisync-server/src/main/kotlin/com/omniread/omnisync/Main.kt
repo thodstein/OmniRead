@@ -17,10 +17,18 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -64,6 +72,7 @@ data class LanBook(
 
 class OmniSyncStore(
     private val clock: () -> Long = { System.currentTimeMillis() },
+    private val dataFile: File? = System.getenv("OMNISYNC_DATA")?.takeIf { it.isNotBlank() }?.let(::File),
 ) {
     fun now(): Long = clock()
 
@@ -77,6 +86,155 @@ class OmniSyncStore(
     val notes = LinkedHashMap<String, MutableList<String>>() // bookId -> notes JSON
     val progress = LinkedHashMap<String, String>() // bookId -> progress JSON
     private val rng = SecureRandom()
+
+    init {
+        loadFromDisk()
+    }
+
+    @Synchronized fun persist() {
+        val f = dataFile ?: return
+        try {
+            val root =
+                buildJsonObject {
+                    putJsonObject("users") {
+                        for ((k, u) in users) {
+                            put(
+                                k,
+                                buildJsonObject {
+                                    put("salt", u.salt)
+                                    put("authProof", u.authProof)
+                                },
+                            )
+                        }
+                    }
+                    putJsonObject("vaults") {
+                        for ((login, m) in vaults) {
+                            putJsonObject(login) { for ((k, v) in m) put(k, JsonPrimitive(v)) }
+                        }
+                    }
+                    putJsonArray("sessions") {
+                        for (x in sessions.values) {
+                            add(
+                                buildJsonObject {
+                                    put("id", x.id)
+                                    put("login", x.login)
+                                    put("deviceName", x.deviceName)
+                                    put("refreshToken", x.refreshToken)
+                                    put("createdAt", x.createdAt)
+                                    put("lastSeenAt", x.lastSeenAt)
+                                },
+                            )
+                        }
+                    }
+                    putJsonObject("kosyncUsers") { for ((k, v) in kosyncUsers) put(k, v) }
+                    putJsonObject("kosyncProgress") {
+                        for ((k, p) in kosyncProgress) {
+                            put(
+                                k,
+                                buildJsonObject {
+                                    put("document", p.document)
+                                    put("progress", p.progress)
+                                    put("percentage", p.percentage)
+                                    put("device", p.device)
+                                    put("deviceId", p.deviceId)
+                                    put("timestamp", p.timestamp)
+                                },
+                            )
+                        }
+                    }
+                    putJsonArray("books") {
+                        for (b in books.values) {
+                            add(
+                                buildJsonObject {
+                                    put("id", b.id)
+                                    put("title", b.title)
+                                    put("author", b.author)
+                                    put("format", b.format)
+                                    put("bytes", Base64.getEncoder().encodeToString(b.bytes))
+                                },
+                            )
+                        }
+                    }
+                    putJsonObject("notes") { for ((k, v) in notes) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+                    putJsonObject("progress") { for ((k, v) in progress) put(k, JsonPrimitive(v)) }
+                }
+            val tmp = File(f.absolutePath + ".tmp")
+            tmp.parentFile?.mkdirs()
+            tmp.writeText(root.toString())
+            java.nio.file.Files
+                .move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: Exception) {
+            // persistence must never break the API
+        }
+    }
+
+    private fun loadFromDisk() {
+        val f = dataFile ?: return
+        if (!f.isFile) return
+        try {
+            val root = json.parseToJsonElement(f.readText()).jsonObject
+            root["users"]?.jsonObject?.forEach { (login, el) ->
+                val o = el.jsonObject
+                users[login] =
+                    UserRecord(
+                        login,
+                        o["salt"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        o["authProof"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                    )
+                vaults.putIfAbsent(login, LinkedHashMap())
+            }
+            root["vaults"]?.jsonObject?.forEach { (login, el) ->
+                val m = LinkedHashMap<String, String>()
+                el.jsonObject.forEach { (k, v) -> m[k] = (v as? JsonPrimitive)?.contentOrNull ?: v.toString() }
+                vaults[login] = m
+            }
+            root["sessions"]?.jsonArray?.forEach { el ->
+                val o = el.jsonObject
+
+                fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
+
+                fun num(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: 0L
+                val id = str("id")
+                if (id.isNotBlank()) {
+                    sessions[id] =
+                        DeviceSession(id, str("login"), str("deviceName"), str("refreshToken"), num("createdAt"), num("lastSeenAt"))
+                }
+            }
+            root["kosyncUsers"]?.jsonObject?.forEach { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { kosyncUsers[k] = it } }
+            root["kosyncProgress"]?.jsonObject?.forEach { (k, el) ->
+                val o = el.jsonObject
+
+                fun str(x: String) = (o[x] as? JsonPrimitive)?.contentOrNull.orEmpty()
+
+                fun num(x: String) = (o[x] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
+
+                fun lng(x: String) = (o[x] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: 0L
+                kosyncProgress[k] =
+                    KosyncProgress(str("document"), str("progress"), num("percentage"), str("device"), str("deviceId"), lng("timestamp"))
+            }
+            root["books"]?.jsonArray?.forEach { el ->
+                val o = el.jsonObject
+
+                fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                val id = str("id")
+                val bytes =
+                    try {
+                        Base64.getDecoder().decode(str("bytes"))
+                    } catch (_: Exception) {
+                        ByteArray(0)
+                    }
+                if (id.isNotBlank() && bytes.isNotEmpty()) books[id] = LanBook(id, str("title"), str("author"), str("format"), bytes)
+            }
+            root["notes"]?.jsonObject?.forEach { (k, el) ->
+                val list = ArrayList<String>()
+                (el as? JsonArray)?.forEach { item -> (item as? JsonPrimitive)?.contentOrNull?.let { list += it } }
+                notes[k] = list
+            }
+            root["progress"]?.jsonObject?.forEach { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { progress[k] = it } }
+        } catch (_: Exception) {
+            // corrupt file: start empty rather than crash
+        }
+    }
 
     private fun token(): String {
         val b = ByteArray(24)
@@ -92,6 +250,7 @@ class OmniSyncStore(
         if (users.containsKey(login)) return false
         users[login] = UserRecord(login, salt, authProof)
         vaults[login] = LinkedHashMap()
+        persist()
         return true
     }
 
@@ -107,6 +266,7 @@ class OmniSyncStore(
         val id = token().take(12)
         accessTokens[access] = login to (clock() + 3600_000L)
         sessions[id] = DeviceSession(id, login, deviceName, refresh, clock(), clock())
+        persist()
         return access to refresh
     }
 
@@ -119,6 +279,7 @@ class OmniSyncStore(
         val newRefresh = token()
         accessTokens[access] = login to (clock() + 3600_000L)
         sessions[s.id] = s.copy(refreshToken = newRefresh, lastSeenAt = clock())
+        persist()
         return access to newRefresh
     }
 
@@ -137,8 +298,8 @@ class OmniSyncStore(
         key: String,
         envelopeJson: String,
     ) {
-        vaults.getOrPut(login) { LinkedHashMap() }[key] =
-            envelopeJson
+        vaults.getOrPut(login) { LinkedHashMap() }[key] = envelopeJson
+        persist()
     }
 
     @Synchronized fun getVault(
@@ -154,7 +315,11 @@ class OmniSyncStore(
     @Synchronized fun revokeSession(
         login: String,
         id: String,
-    ): Boolean = sessions.remove(id)?.login == login
+    ): Boolean {
+        val ok = sessions.remove(id)?.login == login
+        if (ok) persist()
+        return ok
+    }
 }
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -351,6 +516,7 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
             }
             if (store.kosyncUsers.containsKey(u)) return@post call.respondJson("{\"error\":\"user exists\"}", HttpStatusCode.Conflict)
             store.kosyncUsers[u] = p
+            store.persist()
             call.respondJson("{\"username\":${jsonText(u)}}", HttpStatusCode.Created)
         }
         get("/kosync/users/auth") {
@@ -377,6 +543,7 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
             if (doc.isBlank()) return@put call.respondJson("{\"error\":\"document required\"}", HttpStatusCode.BadRequest)
             val p = KosyncProgress(doc, jstr(b, "progress"), jnum(b, "percentage"), jstr(b, "device"), jstr(b, "device_id"), store.now())
             store.kosyncProgress["$u:$doc"] = p
+            store.persist()
             call.respondJson("{\"document\":${jsonText(doc)},\"timestamp\":${p.timestamp}}")
         }
         get("/kosync/sync") {
@@ -442,6 +609,7 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
                     .encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes))
                     .take(16)
             store.books[id] = LanBook(id, name.substringBeforeLast('.'), "unknown", name.substringAfterLast('.', "epub"), bytes)
+            store.persist()
             call.respondJson("{\"id\":${jsonText(id)}}", HttpStatusCode.Created)
         }
         get("/api/books/{id}/file") {
@@ -466,6 +634,7 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
             val id = call.parameters["id"].orEmpty()
             val body = call.receiveText()
             store.progress[id] = body
+            store.persist()
             call.respondJson("{\"saved\":true,\"by\":${jsonText(login)}}")
         }
         get("/api/notes") {
@@ -484,6 +653,11 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
 fun main() {
     val port = System.getenv("OMNISYNC_PORT")?.toIntOrNull() ?: 8080
     val host = System.getenv("OMNISYNC_HOST") ?: "0.0.0.0"
-    println("OmniRead OmniSync Server listening on http://$host:$port (zero-knowledge vault, KOSync, LAN Web-Reader API)")
-    embeddedServer(CIO, port = port, host = host) { module() }.start(wait = true)
+    println(
+        "OmniRead OmniSync Server listening on http://$host:$port (zero-knowledge vault, KOSync, LAN Web-Reader API, data=${System.getenv(
+            "OMNISYNC_DATA",
+        ) ?: "in-memory"})",
+    )
+    val store = OmniSyncStore()
+    embeddedServer(CIO, port = port, host = host) { module(store) }.start(wait = true)
 }

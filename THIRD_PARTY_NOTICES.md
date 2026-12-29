@@ -56,3 +56,15 @@ Only engineering skills/tooling ideas were taken from BodyBuildHealth; none of i
 - Source code is fetched sparsely (`third_party/<dir>` is a shallow, commit-pinned checkout excluded from the root git index) — only the listed paths are materialised.
 - Binaries, model weights >50 MB and optional native engines are **not** committed to git; they are fetched from pinned upstream releases or the `models-v1` GitHub Release with SHA-256 verification (`assets/models_manifest.json`).
 - Each vendored tree keeps its own license files. If a donor license conflicts with AGPLv3, the donor must not be linked or shipped.
+
+## Фактические зависимости v1.1.0 (Maven/AndroidX)
+
+| # | Компонент | Лицензия | Назначение | Источник |
+| --- | --- | --- | --- | --- |
+| 46 | junrar 7.5.5 | LGPL-2.1 | Распаковка CBR (RAR) в `core/reader-engine` (не модифицируется, подключается как отдельная библиотека) | https://github.com/junrar/junrar |
+| 47 | AndroidX Glance 1.1.1 | Apache-2.0 | Домашний виджет «Продолжить чтение» | https://developer.android.com/jetpack/androidx/releases/glance |
+| 48 | AndroidX Media3 1.8.0 | Apache-2.0 | `MediaLibraryService` для Android Auto и сессия ExoPlayer | https://developer.android.com/media/media3 |
+| 49 | AndroidX Biometric 1.1.0 | Apache-2.0 | BiometricPrompt для скрытой полки | https://developer.android.com/jetpack/androidx/releases/biometric |
+| 50 | Guava ListenableFuture (транзитивно с Media3) | Apache-2.0 | Асинхронные результаты MediaLibraryService | https://github.com/google/guava |
+
+Quote Cards Studio (`core/quote-cards`) — собственная реализация, без стороннего кода. Анализ аналогов: `docs/OPENSOURCE_ANALOGS_v1.1.md`.

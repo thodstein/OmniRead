@@ -93,14 +93,17 @@ private enum class Tab(
 }
 
 @Composable
-fun OmniReadApp(updateViewModel: UpdateViewModel = viewModel()) {
+fun OmniReadApp(
+    openReader: Boolean = false,
+    updateViewModel: UpdateViewModel = viewModel(),
+) {
     var einkMode by rememberSaveable { mutableStateOf(false) }
     val systemDark = isSystemInDarkTheme()
     var paletteName by rememberSaveable { mutableStateOf(if (systemDark) EditorialTokens.Oled.name else EditorialTokens.Paper.name) }
     val palette: EditorialPalette = EditorialTokens.all.firstOrNull { it.name == paletteName } ?: EditorialTokens.Paper
     val context = LocalContext.current
     val repo = remember { BookRepository(context.assets) }
-    var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
+    var tab by rememberSaveable { mutableStateOf(if (openReader) Tab.READER else Tab.LIBRARY) }
     var selectedBook by rememberSaveable { mutableStateOf("onegin.fb2") }
     OmniReadTheme(einkMode = einkMode, palette = palette) {
         val p = LocalEditorialPalette.current

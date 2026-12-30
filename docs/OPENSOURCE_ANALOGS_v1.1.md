@@ -44,3 +44,10 @@
 
 - Заимствованные идеи и форматы отражены в этом документе и `THIRD_PARTY_NOTICES.md`; фактические Maven-зависимости перечислены там же.
 - Код проекта распространяется под GNU AGPLv3; сторонние библиотеки сохраняют свои лицензии; конфликтующие с AGPLv3 доноры не линкуются.
+
+## Дополнение v1.2.0
+
+- **foliate-js / Calibre-Web / Kobo web reader** — идеи веб-читалки: полка, вход по токену, темы, клавиатурная навигация, сохранение прогресса; реализовано собственной vanilla-JS/HTML/CSS статикой в `omnisync-server` (без сторонних библиотек).
+- **Calibre / pandoc / epubify** — идея конвертера в EPUB3: SPINE/OPF/nav, XHTML-главы; реализовано `BookWriter.toEpub` с round-trip тестом.
+- **SQLCipher for Android / Signal-style локальные хранилища** — идея шифрования скрытой полки; в OmniRead используется собственный AEAD-контейнер Argon2id + XChaCha20-Poly1305 (`core/hidden-shelf`), что соответствует zero-knowledge философии проекта (SQLCipher-зависимость не добавлена).
+- **Android TextToSpeech / Media3 / Android Auto media apps** — идея разбиения книги на главы в browsable-дереве; `ReaderMediaService` отдаёт `root → книга → главы` (аудио-подключение TTS-движка — следующий шаг).

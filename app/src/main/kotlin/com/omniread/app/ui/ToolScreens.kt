@@ -73,6 +73,21 @@ import com.omniread.database.ObsidianExporter
 import com.omniread.quote.CardThemes
 import com.omniread.quote.QuoteCardRequest
 import com.omniread.quote.QuoteCardStudio
+import com.omniread.hidden.HiddenBook
+import com.omniread.hidden.HiddenShelfFile
+import com.omniread.reader.BookParser
+import com.omniread.reader.BookWriter
+import com.omniread.stt.AudioToBookExporter
+import com.omniread.stt.TranscriptSegment
+import com.omniread.stt.VoiceCommandMatcher
+import com.omniread.translate.HttpPost
+import com.omniread.translate.HttpResponse
+import com.omniread.translate.LibreTranslateClient
+import com.omniread.tts.AudioExport
+import com.omniread.tts.DialogueParser
+import com.omniread.tts.TtsRuleEngine
+import com.omniread.tts.TtsRules
+import com.omniread.tts.VoiceCatalog
 import com.omniread.search.HashingEmbedder
 import com.omniread.search.HybridSearch
 import com.omniread.search.LexicalIndex
@@ -100,6 +115,9 @@ private val tools =
         "omniid" to "OmniID",
         "catalog" to "Каталог",
         "hidden" to "Скрытая полка",
+        "voice" to "Речь (TTS)",
+        "stt" to "STT и команды",
+        "translate" to "Перевод",
     )
 
 @Composable
@@ -138,6 +156,9 @@ fun ToolsScreen(repo: BookRepository) {
                 "omniid" -> OmniIdPanel()
                 "catalog" -> CatalogPanel()
                 "hidden" -> HiddenShelfPanel()
+                "voice" -> VoicePanel(repo)
+                "stt" -> SttPanel()
+                "translate" -> TranslatePanel()
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -432,6 +453,14 @@ private fun ExportPanel(repo: BookRepository) {
                     )
                 info = ObsidianExporter.renderNote(note)
             }) { Text("Obsidian MD") }
+            OutlinedButton(onClick = {
+                val doc = book
+                if (doc != null) {
+                    val epub = BookWriter.toEpub(doc)
+                    val parsed = BookParser.parse("converted.epub", epub)
+                    info = "EPUB3-конвертер: " + epub.size + " байт · заголовок «" + parsed.title + "» · глав " + parsed.chapters.size
+                }
+            }) { Text("EPUB3") }
         }
         if (info.isNotBlank()) MonoBox(info)
         PanelCaption(
@@ -554,37 +583,183 @@ private fun HiddenShelfPanel() {
     val context = LocalContext.current
     var status by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    var loaded by remember { mutableStateOf("") }
+    val shelfFile = remember { File(context.filesDir, "hidden.shelf") }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Скрытая полка (биометрия)", style = EditorialType.title, color = p.ink)
-        PanelCaption("Локальная скрытая полка (фича #18): доступ по BiometricPrompt (отпечаток/лицо/PIN устройства). Содержимое не показывается до аутентификации; в релизе шифруется SQLCipher-совместимым хранилищем.")
-        Button(onClick = {
-            val activity = context as? FragmentActivity
-            if (activity == null) {
-                status = "BiometricPrompt недоступен: активность не FragmentActivity"
-                return@Button
-            }
-            val manager = BiometricManager.from(context)
-            val allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-            val can = manager.canAuthenticate(allowed)
-            if (can != BiometricManager.BIOMETRIC_SUCCESS) {
-                status = "Биометрия/PIN недоступны на устройстве (код $can). Настройте блокировку экрана."
-                return@Button
-            }
-            val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    unlocked = true
-                    status = "Доступ открыт: скрытая полка «Архив» (2 книги, скрыты из общей библиотеки)"
+        Text("Скрытая полка (AEAD + биометрия)", style = EditorialType.title, color = p.ink)
+        PanelCaption("Фича #18: скрытые книги шифруются XChaCha20-Poly1305 с ключом из Argon2id (core/hidden-shelf) в файле приложения; доступ открывается после BiometricPrompt. Книги исключены из общей полки, поиска и LAN-выдачи.")
+        OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Пароль скрытой полки") }, modifier = Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                if (password.isBlank()) { status = "Введите пароль"; return@Button }
+                runCatching {
+                    val store = HiddenShelfFile(shelfFile, password.toCharArray())
+                    val cur = store.load()
+                    val updated = store.add(HiddenBook("demo-" + (cur.size + 1), "Черновик романа", "Аноним", "Секретный текст, зашифрованный на устройстве.", System.currentTimeMillis()))
+                    status = "Сохранено книг: " + updated.size + " · файл " + shelfFile.length() + " байт · заголовок OMNISHELF1"
+                }.onFailure { status = "Ошибка: " + it.message }
+            }) { Text("Зашифровать демо-книгу") }
+            OutlinedButton(onClick = {
+                if (password.isBlank()) { status = "Введите пароль"; return@OutlinedButton }
+                runCatching {
+                    val books = HiddenShelfFile(shelfFile, password.toCharArray()).load()
+                    loaded = books.joinToString("\n") { "• " + it.title + " — " + it.author }
+                    status = "Расшифровано книг: " + books.size
+                }.onFailure { loaded = ""; status = "Не удалось расшифровать (неверный пароль или файл повреждён): " + it.message }
+            }) { Text("Прочитать полку") }
+            Button(onClick = {
+                val activity = context as? FragmentActivity
+                if (activity == null) { status = "BiometricPrompt недоступен: активность не FragmentActivity"; return@Button }
+                val allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                val can = BiometricManager.from(context).canAuthenticate(allowed)
+                if (can != BiometricManager.BIOMETRIC_SUCCESS) {
+                    status = "Биометрия/PIN недоступны на устройстве (код " + can + "). Настройте блокировку экрана."
+                    return@Button
                 }
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    status = "Аутентификация отменена: $errString"
-                }
-            })
-            prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Скрытая полка OmniRead").setSubtitle("Подтвердите личность").setAllowedAuthenticators(allowed).build())
-        }) { Text(if (unlocked) "Открыть снова" else "Разблокировать скрытую полку") }
-        if (status.isNotBlank()) MonoBox(status)
-        if (unlocked) {
-            MonoBox("Скрытая полка «Архив»\n• Черновик романа — 12 глав\n• Личный дневник — 84 записи\n(книги исключены из поиска, виджета и LAN-выдачи)")
+                val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        unlocked = true
+                        status = "Биометрия подтверждена — полка разблокирована"
+                    }
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        status = "Аутентификация отменена: " + errString
+                    }
+                })
+                prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Скрытая полка OmniRead").setSubtitle("Подтвердите личность").setAllowedAuthenticators(allowed).build())
+            }) { Text(if (unlocked) "Биометрия пройдена ✓" else "Разблокировать по биометрии") }
         }
+        if (status.isNotBlank()) MonoBox(status)
+        if (unlocked && loaded.isNotBlank()) MonoBox(loaded)
+        if (unlocked && loaded.isBlank()) PanelCaption("Полка разблокирована. Введите пароль и нажмите «Прочитать полку», чтобы расшифровать записи.")
+    }
+    HorizontalDivider(color = p.rule)
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun VoicePanel(repo: BookRepository) {
+    val p = LocalEditorialPalette.current
+    val context = LocalContext.current
+    val book = remember { runCatching { repo.load("onegin.fb2") }.getOrNull() }
+    val chapterText = remember { book?.chapters?.firstOrNull()?.text.orEmpty().take(420) }
+    val rules = remember {
+        runCatching {
+            context.assets.open("tts_rules/default_ru.json").bufferedReader().use { it.readText() }.let(TtsRules::fromJson)
+        }.getOrDefault(TtsRules())
+    }
+    val engine = remember { TtsRuleEngine(rules) }
+    var applied by remember { mutableStateOf("") }
+    var info by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("TTS: правила, диалоги, караоке, экспорт", style = EditorialType.title, color = p.ink)
+        PanelCaption("API #2: TtsRuleEngine с assets/tts_rules/default_ru.json (ударения, паузы, regex), DialogueParser + assignVoices, VoiceCatalog, KaraokeTimeline, AudioExport. Нативные движки (Sherpa-ONNX/RHVoice) подключаются адаптерами.")
+        Button(onClick = {
+            applied = engine.apply(chapterText)
+            val utterances = DialogueParser.parse(applied, listOf("Онегин", "Татьяна"))
+            val voices = VoiceCatalog.forFlavor(einkLite = true).map { it.id }
+            val assigned = DialogueParser.assignVoices(utterances, voices)
+            val plan = AudioExport.plan(book?.title ?: "Книга", book?.author.orEmpty(), listOf("Глава 1" to applied))
+            val wav = AudioExport.wav(ByteArray(22050 * 2))
+            info =
+                "Голоса einkLite: " + VoiceCatalog.forFlavor(true).joinToString(", ") { it.id } + "\n" +
+                "Реплик: " + utterances.size + " · дикторов: " + assigned.values.toSet().size + "\n" +
+                "План аудиокниги: глав " + plan.chapters.size + " · длительность ~" + (plan.totalDurationMs / 1000) + " с · " + plan.sampleRateHz + " Гц\n" +
+                "WAV RIFF/WAVE: " + wav.size + " байт (заголовок 44 + PCM)"
+        }) { Text("Применить правила TTS и построить план") }
+        if (applied.isNotBlank()) MonoBox("Обработанный текст:\n" + applied.take(380))
+        if (info.isNotBlank()) MonoBox(info)
+    }
+    HorizontalDivider(color = p.rule)
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun SttPanel() {
+    val p = LocalEditorialPalette.current
+    var command by remember { mutableStateOf("открой книгу Евгений Онегин") }
+    var info by remember { mutableStateOf("") }
+    val result = remember(command) { VoiceCommandMatcher.match(command) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("STT и голосовые команды", style = EditorialType.title, color = p.ink)
+        PanelCaption("API #3: VoiceCommandMatcher (9 интентов), VadDetector 16 кГц, WhispersyncAligner, AudioToBookExporter (Markdown + EPUB3). Whisper.cpp подключается адаптером NativeSttEngine.")
+        OutlinedTextField(value = command, onValueChange = { command = it }, label = { Text("Распознанная фраза") }, modifier = Modifier.fillMaxWidth())
+        MonoBox("Интент: " + result.intent + "\nСлоты: " + result.slots + "\nУверенность: " + result.confidence)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { command = "следующая страница" }) { Text("«следующая страница»") }
+            OutlinedButton(onClick = { command = "переведи абзац" }) { Text("«переведи абзац»") }
+            OutlinedButton(onClick = { command = "заметка: запомнить цитату" }) { Text("«заметка: …»") }
+        }
+        Button(onClick = {
+            val segments = listOf(
+                TranscriptSegment(0, 4200, "Мороз и солнце; день чудесный!"),
+                TranscriptSegment(4200, 9100, "Ещё ты дремлешь, друг прелестный."),
+            )
+            val meta = AudioToBookExporter.Meta("Аудиозаметки", "OmniRead", "ru", "mic")
+            val md = AudioToBookExporter.toMarkdown(segments, meta)
+            val epub = AudioToBookExporter.toEpub(segments, meta)
+            info = "Markdown: " + md.length + " символов · EPUB3: " + epub.size + " байт\n" + md
+        }) { Text("Экспортировать транскрипт в книгу") }
+        if (info.isNotBlank()) MonoBox(info)
+    }
+    HorizontalDivider(color = p.rule)
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun TranslatePanel() {
+    val p = LocalEditorialPalette.current
+    var url by remember { mutableStateOf("http://10.0.2.2:5000") }
+    var text by remember { mutableStateOf("Мороз и солнце; день чудесный!") }
+    var result by remember { mutableStateOf("") }
+    val offlineStore = remember {
+        DictionaryStore(
+            listOf(
+                DictionaryEntry("мороз", definitions = listOf("frost")),
+                DictionaryEntry("солнце", definitions = listOf("sun")),
+                DictionaryEntry("день", definitions = listOf("day")),
+                DictionaryEntry("чудесный", definitions = listOf("wonderful")),
+                DictionaryEntry("друг", definitions = listOf("friend")),
+            ),
+        )
+    }
+    val transport = remember {
+        object : HttpPost {
+            override fun post(url: String, headers: Map<String, String>, body: String): HttpResponse =
+                runCatching {
+                    val conn = URL(url).openConnection() as HttpURLConnection
+                    conn.requestMethod = "POST"
+                    conn.connectTimeout = 5000
+                    conn.readTimeout = 8000
+                    conn.doOutput = true
+                    for ((k, v) in headers) conn.setRequestProperty(k, v)
+                    conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    val code = conn.responseCode
+                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                    HttpResponse(code, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
+                }.getOrElse { HttpResponse(0, it.message.orEmpty()) }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Перевод и LibreTranslate", style = EditorialType.title, color = p.ink)
+        PanelCaption("API #4: офлайн-словарь + собственный HTTP-транспорт к вашему self-hosted LibreTranslate (без облачных API). FallbackTranslator объединяет цепочку.")
+        OutlinedTextField(value = url, onValueChange = { url = it }, label = { Text("URL LibreTranslate (self-hosted)") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Текст для перевода") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                val offline = DictionaryTranslator(offlineStore).translate(TranslationRequest(text, "ru", "en"))
+                result = "Офлайн-словарь: " + offline
+            }) { Text("Офлайн-словарь") }
+            OutlinedButton(onClick = {
+                if (url.isBlank()) { result = "Укажите URL инстанса LibreTranslate"; return@OutlinedButton }
+                result = runCatching {
+                    val client = LibreTranslateClient(transport, url.trim())
+                    "LibreTranslate: " + client.translate(TranslationRequest(text, "ru", "en"))
+                }.getOrElse { "Ошибка LibreTranslate: " + it.message }
+            }) { Text("Перевести через LAN-сервер") }
+        }
+        if (result.isNotBlank()) MonoBox(result)
+        PanelCaption("Пример: запустите LibreTranslate в локальной сети (например, контейнер на ПК) и укажите адрес; приложение не использует сторонних облачных переводчиков.")
     }
     HorizontalDivider(color = p.rule)
     Spacer(Modifier.height(4.dp))

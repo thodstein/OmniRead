@@ -1,0 +1,42 @@
+:root {
+  --paper: #f7f3ea;
+  --ink: #1c1917;
+  --muted: #6b625a;
+  --rule: #d9cfc0;
+  --accent: #8c2f1b;
+  --reader-font: 20px;
+}
+body[data-theme="sepia"] { --paper: #efe3cc; --ink: #3b2a1a; --muted: #7a6246; --rule: #c9b48d; --accent: #8c2f1b; }
+body[data-theme="night"] { --paper: #12110f; --ink: #f2ede4; --muted: #a39a8e; --rule: #3a352f; --accent: #c96f4a; }
+body[data-theme="eink"] { --paper: #ffffff; --ink: #000000; --muted: #000000; --rule: #000000; --accent: #000000; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: Georgia, "PT Serif", Literata, serif; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; }
+.brand { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; }
+.kicker { color: var(--muted); font-weight: 400; margin-left: 8px; letter-spacing: 1px; }
+.controls { display: flex; gap: 6px; }
+button { font-family: inherit; font-size: 14px; padding: 8px 14px; border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 3px; cursor: pointer; }
+button:hover { background: var(--accent); color: var(--paper); }
+body[data-theme="eink"] button { border-radius: 0; border-color: #000; color: #000; }
+main { max-width: 780px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.card { max-width: 480px; margin: 40px auto; padding: 28px; border: 1px solid var(--rule); border-radius: 4px; }
+body[data-theme="eink"] .card { border-radius: 0; border-color: #000; }
+input { display: block; width: 100%; padding: 12px 14px; margin: 10px 0; font-size: 16px; font-family: inherit; background: transparent; color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; }
+#bookList { display: grid; gap: 10px; margin-top: 16px; }
+.bookCard { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; }
+.bookCard:hover { border-color: var(--accent); }
+body[data-theme="eink"] .bookCard { border-radius: 0; border-color: #000; }
+.bookTitle { font-size: 24px; margin-top: 14px; }
+.bookMeta { color: var(--muted); font-size: 13px; font-family: "JetBrains Mono", ui-monospace, monospace; }
+.readerBar, .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.readerBar { margin-bottom: 8px; }
+.pager { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); }
+#pageContent { font-size: var(--reader-font); line-height: 1.65; margin-top: 18px; }
+#pageContent p { margin: 0 0 1.05em; text-align: justify; hyphens: auto; }
+@media (max-width: 560px) {
+  .top { padding: 10px 12px; }
+  .kicker { display: none; }
+  main { padding: 16px 14px 40px; }
+}

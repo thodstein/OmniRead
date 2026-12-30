@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniRead LAN Web-Reader</title>
+  <link rel="stylesheet" href="/reader.css">
+</head>
+<body data-theme="paper">
+  <header class="top">
+    <div class="brand">OMNIREAD <span class="kicker">LAN WEB-READER</span></div>
+    <div class="controls">
+      <button id="themeBtn" title="Сменить тему">Тема</button>
+      <button id="fontDec" title="Меньше шрифт">A−</button>
+      <button id="fontInc" title="Больше шрифт">A+</button>
+    </div>
+  </header>
+  <main id="app">
+    <section id="loginView" class="card">
+      <h1>Вход</h1>
+      <p class="muted">Логин OmniID и AuthProof (hex). Соединение остаётся в вашей локальной сети; сервер не хранит пароль.</p>
+      <input id="login" placeholder="login" autocomplete="username">
+      <input id="proof" placeholder="authProof (64 hex)" type="password" autocomplete="off">
+      <button id="loginBtn">Войти</button>
+      <p id="loginMsg" class="muted"></p>
+    </section>
+
+    <section id="shelfView" hidden>
+      <h1>Библиотека</h1>
+      <p class="muted">Книги, загруженные на OmniSync / LAN-сервер. Выберите книгу, чтобы читать в браузере.</p>
+      <div id="bookList"></div>
+      <p id="shelfMsg" class="muted"></p>
+    </section>
+
+    <section id="readerView" hidden>
+      <div class="readerBar">
+        <button id="backBtn">← Полка</button>
+        <span id="progressLabel" class="muted"></span>
+      </div>
+      <h1 id="bookTitle" class="bookTitle"></h1>
+      <article id="pageContent"></article>
+      <div class="pager">
+        <button id="prevBtn">← Назад</button>
+        <span id="pageInfo" class="muted"></span>
+        <button id="nextBtn">Далее →</button>
+      </div>
+    </section>
+  </main>
+  <script src="/reader.js"></script>
+</body>
+</html>

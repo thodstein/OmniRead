@@ -348,6 +348,10 @@ private suspend fun ApplicationCall.bodyObject(): JsonObject? =
         null
     }
 
+private fun resourceText(name: String): String =
+    object {}.javaClass.classLoader.getResourceAsStream(name)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+        ?: "<html><body><h1>OmniRead LAN Web-Reader</h1><p>Missing resource: $name</p></body></html>"
+
 fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
     install(StatusPages) {
         exception<Throwable> {
@@ -637,6 +641,22 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
             store.persist()
             call.respondJson("{\"saved\":true,\"by\":${jsonText(login)}}")
         }
+        // ---- LAN Web-Reader static app (feature #14) ----
+        get("/") { call.respondText(resourceText("web/index.html"), ContentType.Text.Html) }
+        get("/reader") { call.respondText(resourceText("web/index.html"), ContentType.Text.Html) }
+        get("/reader.css") { call.respondText(resourceText("web/reader.css"), ContentType.Text.CSS) }
+        get("/reader.js") { call.respondText(resourceText("web/reader.js"), ContentType.Text.JavaScript) }
+        get("/api/progress/{id}") {
+            store.auth(
+                call.request.headers["Authorization"]
+                    ?.removePrefix("Bearer ")
+                    ?.trim(),
+            )
+                ?: return@get call.respondJson("{\"error\":\"unauthorized\"}", HttpStatusCode.Unauthorized)
+            val id = call.parameters["id"].orEmpty()
+            call.respondJson(store.progress[id] ?: "{}")
+        }
+
         get("/api/notes") {
             store.auth(
                 call.request.headers["Authorization"]

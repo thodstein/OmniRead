@@ -90,6 +90,7 @@
 | #13 OmniID Auth & Vault | `core/auth-sync` + `server/omnisync-server` | реализован (Argon2id, HKDF, XChaCha20-Poly1305, VaultEnvelope, RecoveryKey, PairingPayload) | `OmniIdContractTest` (7) |
 | (движок ридера, не API-контур) | `core/reader-engine` | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8) |
 | (движок карточек, фича #30) | `core/quote-cards` | Quote Cards Studio: SVG 1080×1350, 5 тем, автоподбор кегля, share-текст | `QuoteCardsTest` (5) |
+| (скрытая полка, фича #18) | `core/hidden-shelf` | Argon2id + XChaCha20-Poly1305 AEAD-хранилище `HiddenShelfFile`; UI открывается по BiometricPrompt | `HiddenShelfTest` (4) |
 
 ## 6. Ревизия среды и плагинов (Шаг 0.2)
 

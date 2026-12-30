@@ -728,3 +728,78 @@ object Reflow {
 
     fun dehyphenate(text: String): String = text.replace(Regex("(\\p{L})-\\n(\\p{Ll})"), "$1$2")
 }
+
+/** Converts a parsed BookDocument into a valid EPUB3 archive (own ZIP writer, stored mimetype first). */
+object BookWriter {
+    private fun esc(s: String): String =
+        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+    fun toEpub(
+        doc: BookDocument,
+        title: String = doc.title,
+        author: String = doc.author,
+        language: String = "ru",
+    ): ByteArray {
+        val t = title.ifBlank { "Без названия" }
+        val chapters = doc.chapters.ifEmpty { listOf(Chapter(t, "")) }
+        val files = LinkedHashMap<String, ByteArray>()
+        files["META-INF/container.xml"] =
+            ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">" +
+                "<rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>")
+                .toByteArray(StandardCharsets.UTF_8)
+        val manifest = StringBuilder()
+        val spine = StringBuilder()
+        val nav = StringBuilder()
+        chapters.forEachIndexed { i, ch ->
+            val n = i + 1
+            val paras = ch.text.split(Regex("\\n\\s*\\n|\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+            val body = if (paras.isEmpty()) "<p></p>" else paras.joinToString("") { "<p>${esc(it)}</p>" }
+            val heading = ch.title.ifBlank { "Глава $n" }
+            val xhtml =
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"$language\">" +
+                "<head><meta charset=\"utf-8\"/><title>${esc(heading)}</title></head>" +
+                "<body><h1>${esc(heading)}</h1>$body</body></html>"
+            files["OEBPS/ch$n.xhtml"] = xhtml.toByteArray(StandardCharsets.UTF_8)
+            manifest.append("<item id=\"ch$n\" href=\"ch$n.xhtml\" media-type=\"application/xhtml+xml\"/>")
+            spine.append("<itemref idref=\"ch$n\"/>")
+            nav.append("<li><a href=\"ch$n.xhtml\">${esc(heading)}</a></li>")
+        }
+        files["OEBPS/nav.xhtml"] =
+            ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\">" +
+                "<head><title>Оглавление</title></head><body><nav epub:type=\"toc\"><h1>Оглавление</h1><ol>$nav</ol></nav></body></html>")
+                .toByteArray(StandardCharsets.UTF_8)
+        manifest.append("<item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>")
+        val modified = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+        files["OEBPS/content.opf"] =
+            ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"pub-id\">" +
+                "<metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
+                "<dc:identifier id=\"pub-id\">urn:omniread:${Integer.toHexString(t.hashCode())}</dc:identifier>" +
+                "<dc:title>${esc(t)}</dc:title><dc:creator>${esc(author)}</dc:creator><dc:language>$language</dc:language>" +
+                "<meta property=\"dcterms:modified\">$modified</meta></metadata>" +
+                "<manifest>$manifest</manifest><spine>$spine</spine></package>")
+                .toByteArray(StandardCharsets.UTF_8)
+        val bos = ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(bos).use { z ->
+            val mime = "application/epub+zip".toByteArray(StandardCharsets.US_ASCII)
+            val me = java.util.zip.ZipEntry("mimetype")
+            me.method = java.util.zip.ZipEntry.STORED
+            me.size = mime.size.toLong()
+            me.compressedSize = mime.size.toLong()
+            me.crc = java.util.zip.CRC32().apply { update(mime) }.value
+            z.putNextEntry(me)
+            z.write(mime)
+            z.closeEntry()
+            for ((name, data) in files) {
+                z.putNextEntry(java.util.zip.ZipEntry(name))
+                z.write(data)
+                z.closeEntry()
+            }
+        }
+        return bos.toByteArray()
+    }
+}

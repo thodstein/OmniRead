@@ -7,6 +7,7 @@ import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
+import com.omniread.reader.BookParser
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
@@ -17,9 +18,15 @@ import com.google.common.util.concurrent.ListenableFuture
 class ReaderMediaService : MediaLibraryService() {
     private var player: ExoPlayer? = null
     private var librarySession: MediaLibrarySession? = null
+    private var chapterTitles: List<String> = emptyList()
 
     override fun onCreate() {
         super.onCreate()
+        chapterTitles =
+            runCatching {
+                val bytes = assets.open("books/onegin.fb2").use { it.readBytes() }
+                BookParser.parse("onegin.fb2", bytes).chapters.map { it.title.ifBlank { "Глава" } }
+            }.getOrDefault(emptyList())
         val exo = ExoPlayer.Builder(this).build()
         player = exo
         val callback =
@@ -54,7 +61,24 @@ class ReaderMediaService : MediaLibraryService() {
                     pageSize: Int,
                     params: LibraryParams?,
                 ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-                    val items = if (parentId == ROOT_ID) listOf(onegin()) else emptyList()
+                    val items =
+                        when (parentId) {
+                            ROOT_ID -> listOf(onegin())
+                            BOOK_ID ->
+                                chapterTitles.mapIndexed { i, title ->
+                                    MediaItem.Builder()
+                                        .setMediaId("chapter:" + i)
+                                        .setMediaMetadata(
+                                            MediaMetadata.Builder()
+                                                .setTitle((i + 1).toString() + ". " + title)
+                                                .setArtist("Евгений Онегин")
+                                                .setIsBrowsable(false)
+                                                .setIsPlayable(false)
+                                                .build(),
+                                        ).build()
+                                }
+                            else -> emptyList()
+                        }
                     return Futures.immediateFuture(LibraryResult.ofItemList(items, params))
                 }
 
@@ -78,14 +102,14 @@ class ReaderMediaService : MediaLibraryService() {
     private fun onegin(): MediaItem =
         MediaItem
             .Builder()
-            .setMediaId("onegin")
+            .setMediaId(BOOK_ID)
             .setMediaMetadata(
                 MediaMetadata
                     .Builder()
                     .setTitle("Евгений Онегин")
                     .setArtist("А. С. Пушкин")
-                    .setIsBrowsable(false)
-                    .setIsPlayable(true)
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
                     .build(),
             ).build()
 
@@ -101,5 +125,6 @@ class ReaderMediaService : MediaLibraryService() {
 
     companion object {
         const val ROOT_ID = "omniread:root"
+        const val BOOK_ID = "omniread:book:onegin"
     }
 }

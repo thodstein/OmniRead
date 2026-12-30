@@ -16,6 +16,18 @@
 
 ---
 
+## v1.2.0 — Итерация 7 (2026-12-30)
+
+**Сделано:**
+- LAN Web-Reader в `server/omnisync-server/src/main/resources/web/` (index.html, reader.css, reader.js): вход OmniID, полка `/api/books`, чтение с очисткой FB2/EPUB, пагинация, 4 темы, шрифт, клавиатура, автосохранение/восстановление прогресса через `GET/PUT /api/progress/{id}`. `LanReaderTest` (2).
+- `core/reader-engine`: `BookWriter.toEpub` — собственный EPUB3-конвертер (mimetype STORED, container.xml, OPF, nav.xhtml, XHTML-главы, экранирование). `ConverterTest` (2).
+- `core:hidden-shelf`: шифрованная скрытая полка `HiddenShelfCrypto` (Argon2id + XChaCha20-Poly1305, MAGIC AAD), `HiddenBook`, `HiddenShelfFile` (атомарная запись, add/remove). `HiddenShelfTest` (4).
+- UI: панели «Речь (TTS)» (правила default_ru.json, диалоги/голоса, план и WAV), «STT и команды» (VoiceCommandMatcher + AudioToBookExporter MD/EPUB), «Перевод» (словарь + LibreTranslate через собственный HttpURLConnection-транспорт), кнопка EPUB3 в «Экспорте»; скрытая полка реально шифрует файл и открывается по биометрии.
+- Android Auto: `ReaderMediaService` отдаёт дерево root→книга→главы (BookParser встроенного FB2); MainActivity/OmniReadApp обрабатывают `open_reader` из виджета/плитки.
+- Гейты: `./gradlew test :app:assembleFullDebug` — 104 теста OK; `test-apis.sh` PASS (13 API); `policy-guard.sh` PASS (201 файл); `verify-assets.sh` PASS (34).
+
+---
+
 ## v1.1.0 — Итерация 6 (2026-12-30)
 
 **Сделано:**

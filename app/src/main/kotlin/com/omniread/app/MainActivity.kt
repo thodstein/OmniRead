@@ -10,6 +10,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { OmniReadApp() }
+        val openReader = intent?.getBooleanExtra("open_reader", false) == true
+        setContent { OmniReadApp(openReader = openReader) }
     }
 }

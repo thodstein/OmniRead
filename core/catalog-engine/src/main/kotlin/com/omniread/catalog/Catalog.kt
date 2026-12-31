@@ -340,6 +340,14 @@ object LegadoSourceParser {
     }
 }
 
+data class LegadoSearchResult(
+    val name: String,
+    val author: String = "",
+    val bookUrl: String = "",
+    val coverUrl: String = "",
+    val sourceName: String = "",
+)
+
 object LegadoRuleEngine {
     /** Applies a tiny selector subset used by ruleSearch: "css" or "css@href" / "css@src" against simple HTML. */
     fun extract(
@@ -349,28 +357,81 @@ object LegadoRuleEngine {
         if (rule.isBlank()) return emptyList()
         val attr = if (rule.contains('@')) rule.substringAfterLast('@') else null
         val css = rule.substringBeforeLast('@', rule).trim()
-        val tags = if (css.isEmpty()) listOf("a") else classTags(css)
+        val tag = css.substringBefore('.').substringBefore('#').substringBefore(':').trim()
+        val cls = if (css.contains('.')) css.substringAfter('.').substringBefore('.').substringBefore('#').substringBefore(':').trim() else ""
+        val tagPattern = if (tag.isEmpty() || tag == "*") "[a-zA-Z][a-zA-Z0-9]*" else Regex.escape(tag)
+        val isVoid = tag.lowercase() in setOf("img", "br", "hr", "meta", "link", "input", "source")
+        val re = Regex("(?is)<(" + tagPattern + ")\\b([^>]*)>(.*?)</\\1>")
+        val voidRe = Regex("(?is)<(" + tagPattern + ")\\b([^>]*?)/?>")
         val out = ArrayList<String>()
-        for (tag in tags) {
-            val re = Regex("(?is)<$tag\\b([^>]*)>(.*?)</$tag>")
-            for (m in re.findAll(html)) {
-                val attrs = m.groupValues[1]
-                val inner = m.groupValues[2]
-                out +=
-                    if (attr !=
-                        null
-                    ) {
-                        Regex("(?i)$attr\\s*=\\s*[\"']([^\"']*)[\"']")
-                            .find(attrs)
-                            ?.groupValues
-                            ?.get(1)
-                            .orEmpty()
-                    } else {
-                        inner.replace(Regex("<[^>]+>"), "").trim()
-                    }
+        val matches =
+            if (isVoid) {
+                voidRe.findAll(html).map { arrayOf(it.groupValues[1], it.groupValues[2], "") }
+            } else {
+                re.findAll(html).map { arrayOf(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
             }
+        for (m in matches) {
+            val attrs = m[1]
+            val inner = m[2]
+            if (cls.isNotEmpty()) {
+                val classAttr = Regex("(?i)class\\s*=\\s*[\"']([^\"']*)[\"']").find(attrs)?.groupValues?.get(1).orEmpty()
+                if (cls !in classAttr.split(Regex("\\s+"))) continue
+            }
+            out +=
+                if (attr != null) {
+                    Regex("(?i)" + Regex.escape(attr) + "\\s*=\\s*[\"']([^\"']*)[\"']")
+                        .find(attrs)
+                        ?.groupValues
+                        ?.get(1)
+                        .orEmpty()
+                } else {
+                    inner.replace(Regex("<[^>]+>"), "").trim()
+                }
         }
         return out.filter { it.isNotEmpty() }
+    }
+
+    /** Splits an HTML search-results page into blocks by bookList (tag + optional .class) and applies ruleSearch fields. */
+    fun search(
+        html: String,
+        source: LegadoBookSource,
+        baseUrl: String = source.bookSourceUrl,
+    ): List<LegadoSearchResult> {
+        val blocks = blocks(html, source.ruleSearch.bookList)
+        val out = LinkedHashMap<String, LegadoSearchResult>()
+        for (b in blocks) {
+            val name = pick(b, source.ruleSearch.name).ifBlank { pick(b, "a") }
+            if (name.isBlank()) continue
+            val author = pick(b, source.ruleSearch.author)
+            val rawUrl = pick(b, source.ruleSearch.bookUrl).ifBlank { pick(b, "a@href") }
+            val cover = pick(b, source.ruleSearch.coverUrl).ifBlank { pick(b, "img@src") }
+            val url = resolveUrl(baseUrl, rawUrl)
+            val res = LegadoSearchResult(name.trim(), author.trim(), url, resolveUrl(baseUrl, cover), source.bookSourceName)
+            out.putIfAbsent(res.name + "|" + res.bookUrl, res)
+        }
+        return out.values.toList()
+    }
+
+    private fun pick(block: String, rule: String): String = if (rule.isBlank()) "" else extract(block, rule).firstOrNull { it.isNotBlank() }.orEmpty()
+
+    private fun blocks(html: String, selector: String): List<String> {
+        val sel = selector.trim()
+        if (sel.isEmpty()) return listOf(html)
+        val tag = sel.substringBefore('.').substringBefore('#').substringBefore(':').ifBlank { "li" }
+        val cls = if (sel.contains('.')) sel.substringAfter('.').substringBefore('.').substringBefore(':').trim() else ""
+        val re = Regex("(?is)<" + tag + "\\b([^>]*)>(.*?)</" + tag + ">")
+        return re.findAll(html).mapNotNull { m ->
+            if (cls.isEmpty()) return@mapNotNull m.value
+            val attrs = m.groupValues[1]
+            val classAttr = Regex("(?i)class\\s*=\\s*[\"']([^\"']*)[\"']").find(attrs)?.groupValues?.get(1).orEmpty()
+            if (cls in classAttr.split(Regex("\\s+"))) m.value else null
+        }.toList()
+    }
+
+    private fun resolveUrl(base: String, href: String): String {
+        if (href.isBlank()) return ""
+        if (href.startsWith("http://") || href.startsWith("https://")) return href
+        return try { java.net.URI(base).resolve(href).toString() } catch (_: Exception) { href }
     }
 
     private fun classTags(selector: String): List<String> {

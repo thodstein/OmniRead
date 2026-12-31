@@ -57,14 +57,16 @@ Only engineering skills/tooling ideas were taken from BodyBuildHealth; none of i
 - Binaries, model weights >50 MB and optional native engines are **not** committed to git; they are fetched from pinned upstream releases or the `models-v1` GitHub Release with SHA-256 verification (`assets/models_manifest.json`).
 - Each vendored tree keeps its own license files. If a donor license conflicts with AGPLv3, the donor must not be linked or shipped.
 
-## Фактические зависимости v1.1.0 (Maven/AndroidX)
+## Фактические зависимости и вшитые доноры (v1.1–v1.3)
 
 | # | Компонент | Лицензия | Назначение | Источник |
 | --- | --- | --- | --- | --- |
-| 46 | junrar 7.5.5 | LGPL-2.1 | Распаковка CBR (RAR) в `core/reader-engine` (не модифицируется, подключается как отдельная библиотека) | https://github.com/junrar/junrar |
+| 46 | junrar 7.5.5 | LGPL-2.1 | Распаковка CBR (RAR) в `core/reader-engine` | https://github.com/junrar/junrar |
 | 47 | AndroidX Glance 1.1.1 | Apache-2.0 | Домашний виджет «Продолжить чтение» | https://developer.android.com/jetpack/androidx/releases/glance |
 | 48 | AndroidX Media3 1.8.0 | Apache-2.0 | `MediaLibraryService` для Android Auto и сессия ExoPlayer | https://developer.android.com/media/media3 |
 | 49 | AndroidX Biometric 1.1.0 | Apache-2.0 | BiometricPrompt для скрытой полки | https://developer.android.com/jetpack/androidx/releases/biometric |
 | 50 | Guava ListenableFuture (транзитивно с Media3) | Apache-2.0 | Асинхронные результаты MediaLibraryService | https://github.com/google/guava |
+| 51 | foliate-js (pin 78914aef, MIT) | MIT | Вшит в `server/omnisync-server/src/main/resources/web/foliate/` (view.js, epub.js, fb2.js, mobi.js, paginator.js и др.), страница `/foliate` | https://github.com/johnfactotum/foliate-js |
+| 52 | sqlite-vec (pin 04d28bd2, MIT/Apache-2.0) | MIT OR Apache-2.0 | Вендорен исходник `third_party/sqlite-vec/sqlite-vec.c`; пока не слинкован в APK | https://github.com/asg017/sqlite-vec |
 
-Quote Cards Studio (`core/quote-cards`) — собственная реализация, без стороннего кода. Анализ аналогов: `docs/OPENSOURCE_ANALOGS_v1.1.md`.
+Quote Cards Studio (`core/quote-cards`), скрытая полка (`core/hidden-shelf`, XChaCha20-Poly1305 AEAD), LAN Web-Reader (`web/index.html`, `reader.js`, `reader.css`), EPUB3-конвертер (`BookWriter`) и NDK-мост (`libomniread_native.so`, MurmurHash3/cosine) — собственная реализация OmniRead. Анализ аналогов: `docs/OPENSOURCE_ANALOGS_v1.1.md`.

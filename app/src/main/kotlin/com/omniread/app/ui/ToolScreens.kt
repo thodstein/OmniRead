@@ -61,6 +61,16 @@ import com.omniread.auth.Crypto
 import com.omniread.auth.PairingPayload
 import com.omniread.auth.RecoveryKey
 import com.omniread.catalog.OpdsParser
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.omniread.app.nativebridge.NativeBridge
+import com.omniread.catalog.InpxIndex
+import com.omniread.catalog.InpxRecord
+import com.omniread.catalog.LegadoBookSource
+import com.omniread.catalog.LegadoRuleEngine
+import com.omniread.catalog.LegadoSearchResult
+import com.omniread.catalog.LegadoSourceParser
+import org.json.JSONArray
 import com.omniread.database.AnkiExporter
 import com.omniread.database.BackupBook
 import com.omniread.database.BackupNote
@@ -154,7 +164,7 @@ fun ToolsScreen(repo: BookRepository) {
                 "quotes" -> QuotesPanel(repo)
                 "export" -> ExportPanel(repo)
                 "omniid" -> OmniIdPanel()
-                "catalog" -> CatalogPanel()
+                "catalog" -> CatalogPanel(repo)
                 "hidden" -> HiddenShelfPanel()
                 "voice" -> VoicePanel(repo)
                 "stt" -> SttPanel()
@@ -204,6 +214,7 @@ private fun SearchPanel(repo: BookRepository) {
         Text("Гибридный поиск (вектор + BM25, RRF)", style = EditorialType.title, color = p.ink)
         PanelCaption("Поиск по главам встроенной книги: HashingEmbedder + VectorIndex + LexicalIndex + Reciprocal Rank Fusion.")
         OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Запрос") }, modifier = Modifier.fillMaxWidth())
+        PanelCaption("NDK JNI: " + NativeBridge.nativeVersion() + " · cosine=" + String.format(Locale.ROOT, "%.4f", NativeBridge.cosineSimilarity(HashingEmbedder(128).embed("мороз"), HashingEmbedder(128).embed("мороз и солнце"))) + " · murmur3=" + Integer.toHexString(NativeBridge.hash32("omniread".toByteArray())))
         if (results.isEmpty()) {
             PanelCaption("Ничего не найдено — попробуйте «день чудесный» или «Онегин».")
         }
@@ -500,33 +511,86 @@ private fun OmniIdPanel() {
 }
 
 @Composable
-private fun CatalogPanel() {
+private fun CatalogPanel(repo: BookRepository) {
     val p = LocalEditorialPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val sources =
-        remember {
-            runCatching {
-                val raw =
-                    context.assets
-                        .open("catalogs/default_opds.json")
-                        .bufferedReader()
-                        .use { it.readText() }
-                Regex("\"name\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"url\"\\s*:\\s*\"([^\"]+)\"")
-                    .findAll(raw)
-                    .map {
-                        it.groupValues[1] to
-                            it.groupValues[2]
-                    }.toList()
-            }.getOrDefault(emptyList())
-        }
+    val sources = remember {
+        runCatching {
+            val raw = context.assets.open("catalogs/default_opds.json").bufferedReader().use { it.readText() }
+            Regex("\"name\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"url\"\\s*:\\s*\"([^\"]+)\"").findAll(raw).map { it.groupValues[1] to it.groupValues[2] }.toList()
+        }.getOrDefault(emptyList())
+    }
+    val legadoSources = remember {
+        runCatching {
+            val raw = context.assets.open("catalogs/book_sources.json").bufferedReader().use { it.readText() }
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i -> runCatching { LegadoSourceParser.parse(arr.getJSONObject(i).toString()) }.getOrNull() }
+        }.getOrDefault(emptyList())
+    }
     var index by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf("") }
     var entries by remember { mutableStateOf(emptyList<Triple<String, String, String>>()) }
     var loading by remember { mutableStateOf(false) }
+    var downloadMsg by remember { mutableStateOf("") }
+    var legadoIdx by remember { mutableIntStateOf(0) }
+    var legadoQuery by remember { mutableStateOf("Евгений Онегин") }
+    var legadoResults by remember { mutableStateOf(emptyList<LegadoSearchResult>()) }
+    var legadoMsg by remember { mutableStateOf("") }
+    var inpxRecords by remember { mutableStateOf(emptyList<InpxRecord>()) }
+    var inpxQuery by remember { mutableStateOf("") }
+    var inpxResults by remember { mutableStateOf(emptyList<InpxRecord>()) }
+    var inpxMsg by remember { mutableStateOf("") }
+    val inpxPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            loading = true
+            inpxMsg = "Чтение .inpx…"
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+                        InpxIndex.parseInpxZip(bytes)
+                    }
+                }
+                res.onSuccess { list ->
+                    inpxRecords = list
+                    inpxMsg = "Индекс .inpx загружен: " + list.size + " записей (активных " + list.count { !it.deleted } + ")"
+                }.onFailure { inpxMsg = "Не удалось прочитать .inpx: " + it.message }
+                loading = false
+            }
+        }
+    }
+    fun downloadBook(title: String, href: String) {
+        if (href.isBlank()) { downloadMsg = "У записи нет ссылки на скачивание"; return }
+        loading = true
+        downloadMsg = "Скачивание «" + title + "»…"
+        scope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val conn = URL(href).openConnection() as HttpURLConnection
+                    conn.connectTimeout = 10000
+                    conn.readTimeout = 20000
+                    conn.setRequestProperty("User-Agent", "OmniRead/1.3")
+                    val ext = href.substringBefore('?').substringAfterLast('.', "fb2").lowercase().take(5)
+                    val safe = title.replace(Regex("[^\\p{L}\\p{N}._-]+"), "_").take(60).ifBlank { "book" } + "." + ext
+                    val bytes = conn.inputStream.use { it.readBytes() }
+                    val dir = File(context.filesDir, "books").apply { mkdirs() }
+                    val out = File(dir, safe)
+                    out.writeBytes(bytes)
+                    out.name to bytes.size
+                }
+            }
+            res.onSuccess { (name, size) ->
+                downloadMsg = "Сохранено: " + name + " (" + size + " байт) — появится в «Библиотеке»"
+                repo.hashCode()
+            }.onFailure { downloadMsg = "Ошибка скачивания: " + it.message }
+            loading = false
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Каталог OPDS 1.2/2.0", style = EditorialType.title, color = p.ink)
-        PanelCaption("Источники из assets/catalogs/default_opds.json · парсер OpdsParser (API #1). Загрузка требует сети.")
+        Text("Каталог: OPDS, Legado, INPX", style = EditorialType.title, color = p.ink)
+        PanelCaption("API #1: OPDS 1.2/2.0 по сети с сохранением книг в filesDir/books, Legado JSON Book Sources с поиском по HTML-выдаче, .inpx-индекс (выбор файла через SAF) с токенным поиском.")
+        // --- OPDS ---
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             sources.forEachIndexed { i, src ->
                 FilterChip(selected = index == i, onClick = { index = i }, label = { Text(src.first, style = EditorialType.caption) })
@@ -535,41 +599,93 @@ private fun CatalogPanel() {
         Button(enabled = !loading && sources.isNotEmpty(), onClick = {
             val src = sources.getOrNull(index) ?: return@Button
             loading = true
-            status = "Загрузка ${src.second}…"
+            status = "Загрузка " + src.second + "…"
             scope.launch {
-                val res =
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                            val conn = URL(src.second).openConnection() as HttpURLConnection
-                            conn.connectTimeout = 8000
-                            conn.readTimeout = 8000
-                            conn.setRequestProperty("User-Agent", "OmniRead/1.1")
-                            val bytes = conn.inputStream.use { it.readBytes() }
-                            OpdsParser.parse(bytes, src.second)
-                        }
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val conn = URL(src.second).openConnection() as HttpURLConnection
+                        conn.connectTimeout = 8000
+                        conn.readTimeout = 8000
+                        conn.setRequestProperty("User-Agent", "OmniRead/1.3")
+                        val bytes = conn.inputStream.use { it.readBytes() }
+                        OpdsParser.parse(bytes, src.second)
                     }
-                res
-                    .onSuccess { feed ->
-                        entries =
-                            feed.entries.take(12).map { Triple(it.title, it.author.ifBlank { it.format.ifBlank { "OPDS" } }, it.href) }
-                        status = "«${feed.title}» (OPDS ${feed.opdsVersion}) · записей: ${feed.entries.size}"
-                    }.onFailure { status = "Не удалось загрузить (офлайн или сеть недоступна): ${it.message}" }
+                }
+                res.onSuccess { feed ->
+                    entries = feed.entries.take(12).map { Triple(it.title, it.author.ifBlank { it.format.ifBlank { "OPDS" } }, it.href) }
+                    status = "«" + feed.title + "» (OPDS " + feed.opdsVersion + ") · записей: " + feed.entries.size
+                }.onFailure { status = "Не удалось загрузить (офлайн или сеть недоступна): " + it.message }
                 loading = false
             }
         }) { Text(if (loading) "Загрузка…" else "Загрузить выбранный OPDS") }
         if (status.isNotBlank()) MonoBox(status)
         entries.forEach { (title, meta, href) ->
-            Column(Modifier.fillMaxWidth().border(1.dp, p.rule).padding(10.dp)) {
+            Column(Modifier.fillMaxWidth().border(1.dp, p.rule).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = EditorialType.body.copy(fontWeight = FontWeight.SemiBold), color = p.ink)
                 PanelCaption(meta)
-                if (href.isNotBlank()) {
-                    Text(
-                        href,
-                        style = EditorialType.mono.copy(fontSize = 11.sp),
-                        color = p.inkSoft,
-                        fontFamily = FontFamily.Monospace,
-                    )
+                if (href.isNotBlank()) Text(href, style = EditorialType.mono.copy(fontSize = 11.sp), color = p.inkSoft, fontFamily = FontFamily.Monospace)
+                OutlinedButton(onClick = { downloadBook(title, href) }, enabled = !loading) { Text("Скачать в библиотеку") }
+            }
+        }
+        if (downloadMsg.isNotBlank()) MonoBox(downloadMsg)
+        HorizontalDivider(color = p.rule)
+        // --- Legado ---
+        Text("Legado Book Sources", style = EditorialType.title, color = p.ink)
+        PanelCaption("JSON Book Sources из assets/catalogs/book_sources.json · поиск по живой HTML-выдаче через LegadoRuleEngine.search.")
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            legadoSources.forEachIndexed { i, src ->
+                FilterChip(selected = legadoIdx == i, onClick = { legadoIdx = i }, label = { Text(src.bookSourceName, style = EditorialType.caption) })
+            }
+        }
+        OutlinedTextField(value = legadoQuery, onValueChange = { legadoQuery = it }, label = { Text("Запрос (Legado)") }, modifier = Modifier.fillMaxWidth())
+        Button(enabled = !loading && legadoSources.isNotEmpty(), onClick = {
+            val src = legadoSources.getOrNull(legadoIdx) ?: return@Button
+            loading = true
+            legadoMsg = "Поиск «" + legadoQuery + "» в " + src.bookSourceName + "…"
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val url = LegadoSourceParser.buildSearchUrl(src, legadoQuery, 1)
+                        val conn = URL(url).openConnection() as HttpURLConnection
+                        conn.connectTimeout = 10000
+                        conn.readTimeout = 15000
+                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 OmniRead/1.3")
+                        val html = conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+                        LegadoRuleEngine.search(html, src)
+                    }
                 }
+                res.onSuccess { list ->
+                    legadoResults = list.take(15)
+                    legadoMsg = "Найдено: " + list.size + " · запрос «" + legadoQuery + "»"
+                }.onFailure { legadoResults = emptyList(); legadoMsg = "Ошибка Legado-поиска: " + it.message }
+                loading = false
+            }
+        }) { Text("Найти (Legado)") }
+        if (legadoMsg.isNotBlank()) MonoBox(legadoMsg)
+        legadoResults.forEach { r ->
+            Column(Modifier.fillMaxWidth().border(1.dp, p.rule).padding(10.dp)) {
+                Text(r.name, style = EditorialType.body.copy(fontWeight = FontWeight.SemiBold), color = p.ink)
+                PanelCaption((r.author.ifBlank { "автор неизвестен" }) + " · " + r.sourceName)
+                if (r.bookUrl.isNotBlank()) OutlinedButton(onClick = { downloadBook(r.name, r.bookUrl) }, enabled = !loading) { Text("Открыть ссылку / скачать") }
+            }
+        }
+        HorizontalDivider(color = p.rule)
+        // --- INPX ---
+        Text(".inpx индекс библиотеки", style = EditorialType.title, color = p.ink)
+        PanelCaption("Выберите .inpx (ZIP с .inp-файлами) через системный файловый диалог — индекс читается потоково InpxIndex.parseInpxZip, затем ищется по токенам.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { inpxPicker.launch(arrayOf("*/*")) }, enabled = !loading) { Text("Выбрать .inpx") }
+        }
+        OutlinedTextField(value = inpxQuery, onValueChange = { inpxQuery = it }, label = { Text("Поиск по INPX") }, modifier = Modifier.fillMaxWidth())
+        Button(enabled = inpxRecords.isNotEmpty(), onClick = {
+            inpxResults = InpxIndex.search(inpxRecords, inpxQuery, 20)
+            inpxMsg = "Найдено по запросу «" + inpxQuery + "»: " + inpxResults.size + " (всего в индексе " + inpxRecords.size + ")"
+        }) { Text("Искать в индексе") }
+        if (inpxMsg.isNotBlank()) MonoBox(inpxMsg)
+        inpxResults.forEach { r ->
+            Column(Modifier.fillMaxWidth().border(1.dp, p.rule).padding(10.dp)) {
+                Text(r.title, style = EditorialType.body.copy(fontWeight = FontWeight.SemiBold), color = p.ink)
+                PanelCaption((r.author.ifBlank { "автор неизвестен" }) + " · " + r.genre + (if (r.series.isNotBlank()) " · серия: " + r.series else "") + " · файл: " + r.file)
             }
         }
     }

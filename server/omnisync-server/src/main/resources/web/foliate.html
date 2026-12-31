@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniRead · foliate-js Reader</title>
+  <link rel="stylesheet" href="/reader.css">
+  <style>
+    #fview { display: block; width: 100%; height: calc(100vh - 70px); }
+    .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+    select { font-family: inherit; font-size: 14px; padding: 7px 10px; background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  </style>
+</head>
+<body data-theme="paper">
+  <div class="toolbar">
+    <span class="brand">OMNIREAD <span class="kicker">FOLIATE-JS</span></span>
+    <button id="prev">←</button>
+    <button id="next">→</button>
+    <select id="bookSelect"></select>
+    <button id="theme">Тема</button>
+    <button onclick="location.href='/reader'">Простой ридер</button>
+    <span id="msg" class="muted"></span>
+  </div>
+  <foliate-view id="fview"></foliate-view>
+  <script type="module" src="/foliate-reader.js"></script>
+</body>
+</html>

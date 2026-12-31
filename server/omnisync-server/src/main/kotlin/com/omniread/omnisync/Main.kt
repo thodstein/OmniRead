@@ -10,6 +10,7 @@ import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -616,6 +617,17 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
             store.persist()
             call.respondJson("{\"id\":${jsonText(id)}}", HttpStatusCode.Created)
         }
+        get("/api/books/{id}/raw") {
+            store.auth(
+                call.request.headers["Authorization"]
+                    ?.removePrefix("Bearer ")
+                    ?.trim(),
+            )
+                ?: return@get call.respondJson("{\"error\":\"unauthorized\"}", HttpStatusCode.Unauthorized)
+            val book =
+                store.books[call.parameters["id"]] ?: return@get call.respondJson("{\"error\":\"not found\"}", HttpStatusCode.NotFound)
+            call.respondBytes(book.bytes, ContentType.Application.OctetStream)
+        }
         get("/api/books/{id}/file") {
             store.auth(
                 call.request.headers["Authorization"]
@@ -646,6 +658,20 @@ fun Application.module(store: OmniSyncStore = OmniSyncStore()) {
         get("/reader") { call.respondText(resourceText("web/index.html"), ContentType.Text.Html) }
         get("/reader.css") { call.respondText(resourceText("web/reader.css"), ContentType.Text.CSS) }
         get("/reader.js") { call.respondText(resourceText("web/reader.js"), ContentType.Text.JavaScript) }
+        get("/foliate") { call.respondText(resourceText("web/foliate.html"), ContentType.Text.Html) }
+        get("/foliate-reader.js") { call.respondText(resourceText("web/foliate-reader.js"), ContentType.Text.JavaScript) }
+        get("/foliate/{name...}") {
+            val name = call.parameters.getAll("name")?.joinToString("/").orEmpty()
+            if (name.isBlank() || name.contains("..")) return@get call.respondText("bad path", status = HttpStatusCode.BadRequest)
+            val ct =
+                when {
+                    name.endsWith(".js", true) -> ContentType.Text.JavaScript
+                    name.endsWith(".css", true) -> ContentType.Text.CSS
+                    name.endsWith(".json", true) -> ContentType.Application.Json
+                    else -> ContentType.Text.Plain
+                }
+            call.respondText(resourceText("web/foliate/" + name), ct)
+        }
         get("/api/progress/{id}") {
             store.auth(
                 call.request.headers["Authorization"]

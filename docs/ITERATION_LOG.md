@@ -16,6 +16,16 @@
 
 ---
 
+## v1.3.0 — Итерация 8 (2027-01-01)
+
+**Сделано:**
+- Вендоринг доноров: `tools/sync-donors.sh` скачал pinned-коммиты `foliate-js` и `sqlite-vec`; foliate-js (15 файлов, MIT) вшит в `server/omnisync-server/src/main/resources/web/foliate/` и отдаётся маршрутами `/foliate`, `/foliate-reader.js`, `/foliate/{name...}`; добавлен бинарный `GET /api/books/{id}/raw` с Bearer-аутентификацией.
+- NDK/JNI: `app/src/main/cpp/omniread_native.cpp` + CMake, собранная `libomniread_native.so` (murmur3, cosine, version) для 4 ABI; `NativeBridge` с JVM-fallback и `NativeBridgeTest` (2); NDK 28.2/CMake 3.22.1 добавлены в ci.yml/release.yml.
+- Каталог (API #1) в UI: `LegadoRuleEngine.search` + улучшенный `extract` (классы, void-теги), `CatalogSearchTest` (2); в панели «Каталог» — Legado-поиск по живой выдаче, выбор `.inpx` через SAF и токенный поиск, скачивание OPDS/Legado книг в `filesDir/books`; `BookRepository` читает пользовательские файлы вместе с assets.
+- Гейты: `./gradlew test :app:assembleFullDebug` — все тесты зелёные (108 уникальных), APK с нативными `.so` собирается; `test-apis.sh` PASS (13 API); `policy-guard.sh` PASS (605 файлов); `verify-assets.sh` PASS (34).
+
+---
+
 ## v1.2.0 — Итерация 7 (2026-12-30)
 
 **Сделано:**

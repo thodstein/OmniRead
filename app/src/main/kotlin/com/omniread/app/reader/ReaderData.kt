@@ -28,18 +28,30 @@ data class ReaderPage(
 class BookRepository(
     private val assets: AssetManager,
     private val maxPageChars: Int = 520,
+    private val filesDir: java.io.File? = null,
 ) {
     private val cache = LinkedHashMap<String, BookDocument>()
     private var shelfCache: List<ShelfItem>? = null
 
     private fun fileNames(): List<String> =
-        (assets.list("books") ?: emptyArray())
-            .filter {
-                it.endsWith(".fb2", true) ||
-                    it.endsWith(".txt", true)
-            }.sorted()
+        (
+            (assets.list("books") ?: emptyArray()).toList() +
+                (filesDir?.listFiles()?.filter { it.isFile }?.map { it.name } ?: emptyList())
+        ).filter {
+            it.endsWith(".fb2", true) ||
+                it.endsWith(".txt", true) ||
+                it.endsWith(".epub", true) ||
+                it.endsWith(".mobi", true) ||
+                it.endsWith(".azw3", true) ||
+                it.endsWith(".pdf", true) ||
+                it.endsWith(".cbz", true) ||
+                it.endsWith(".cbr", true)
+        }.distinct().sorted()
 
-    private fun bytes(name: String): ByteArray = assets.open("books/$name").use { it.readBytes() }
+    private fun bytes(name: String): ByteArray {
+        val local = filesDir?.let { java.io.File(it, name) }
+        return if (local != null && local.isFile) local.readBytes() else assets.open("books/$name").use { it.readBytes() }
+    }
 
     /** Parses a bundled book; if raw parsing fails, runs Book Doctor repair and retries. */
     fun load(fileName: String): BookDocument {

@@ -18,6 +18,7 @@ val hasReleaseSigning: Boolean = ksPath != null && ksPass != null && ksAlias != 
 android {
     namespace = "com.omniread.app"
     compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.omniread.app"
@@ -80,6 +81,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"

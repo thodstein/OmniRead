@@ -76,7 +76,7 @@
 
 | API                                                  | Модуль                             | Статус                                                                                              | Тесты                     |
 | ---------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------- |
-| #1 Unified Book Catalog | `core/catalog-engine` | реализован (OPDS 1.2/2.0, Legado, INPX, MirrorResolver, SeriesRadar, DoH) | `CatalogContractTest` (7) |
+| #1 Unified Book Catalog | `core/catalog-engine` | реализован (OPDS 1.2/2.0, Legado + поиск, INPX, MirrorResolver, SeriesRadar, DoH; UI-поиск и скачивание) | `CatalogContractTest` (7) + `CatalogSearchTest` (2) |
 | #2 TTS & Audio | `core/tts-engine` | реализован (правила, диалоги/голоса, караоке, Edge-TTS, Smart Rewind, WAV) | `TtsContractTest` (7) |
 | #3 STT & Whispersync | `core/stt-engine` | реализован (VAD, команды, выравнивание, Audio-to-Book MD/EPUB3) | `SttContractTest` (5) |
 | #4 Offline Translate, OCR & Dict | `core/translate-engine` | реализован (StarDict, DSL, Wiktionary, VocabBuilder, LibreTranslate, ParallelReader); OCR-контракт | `TranslateContractTest` (5) |
@@ -91,6 +91,8 @@
 | (движок ридера, не API-контур) | `core/reader-engine` | FB2/FB2.ZIP/EPUB/TXT/MD/DOCX/CBZ/PDF-текст + Reflow; DJVU/MOBI/AZW3/CBR — детект + нативный адаптер | `ReaderContractTest` (8) |
 | (движок карточек, фича #30) | `core/quote-cards` | Quote Cards Studio: SVG 1080×1350, 5 тем, автоподбор кегля, share-текст | `QuoteCardsTest` (5) |
 | (скрытая полка, фича #18) | `core/hidden-shelf` | Argon2id + XChaCha20-Poly1305 AEAD-хранилище `HiddenShelfFile`; UI открывается по BiometricPrompt | `HiddenShelfTest` (4) |
+| (нативный мост) | `app/src/main/cpp` + `NativeBridge` | NDK/JNI `libomniread_native.so`: murmur3, cosine, version; JVM-fallback | `NativeBridgeTest` (2) |
+| (вендоренный веб-рендер) | `server/.../resources/web/foliate` | foliate-js (MIT, pin 78914aef) + `/foliate` + `/api/books/{id}/raw` | `LanReaderTest` + сборка сервера |
 
 ## 6. Ревизия среды и плагинов (Шаг 0.2)
 

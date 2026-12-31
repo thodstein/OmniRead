@@ -51,3 +51,11 @@
 - **Calibre / pandoc / epubify** — идея конвертера в EPUB3: SPINE/OPF/nav, XHTML-главы; реализовано `BookWriter.toEpub` с round-trip тестом.
 - **SQLCipher for Android / Signal-style локальные хранилища** — идея шифрования скрытой полки; в OmniRead используется собственный AEAD-контейнер Argon2id + XChaCha20-Poly1305 (`core/hidden-shelf`), что соответствует zero-knowledge философии проекта (SQLCipher-зависимость не добавлена).
 - **Android TextToSpeech / Media3 / Android Auto media apps** — идея разбиения книги на главы в browsable-дереве; `ReaderMediaService` отдаёт `root → книга → главы` (аудио-подключение TTS-движка — следующий шаг).
+
+## Дополнение v1.3.0
+
+- **foliate-js (MIT, pin 78914aef)** — реально вшит в LAN Web-Reader (`server/.../web/foliate/`, страница `/foliate`), как и предусмотрено списком доноров; сервер отдаёт бинарные книги через `/api/books/{id}/raw`.
+- **sqlite-vec (MIT/Apache-2.0, pin 04d28bd2)** — исходники вендорены через `tools/sync-donors.sh` в `third_party/sqlite-vec/`; линковка в NDK-модуль остаётся следующим шагом.
+- **Legado (GPL-3.0)** — правила `ruleSearch` применяются к реальной HTML-выдаче (`LegadoRuleEngine.search`), блоки делятся по `bookList` с учётом классов.
+- **freeLib-Web / INPX** — пользовательский `.inpx` выбирается через SAF-пикер и ищется `InpxIndex`; скачанные OPDS/Legado книги сохраняются в `filesDir/books` и видны в библиотеке.
+- **Android NDK/JNI аналоги (libsodium/whisper.cpp подход)** — минимальный C++ JNI-мост `libomniread_native.so` (MurmurHash3/cosine) собирается CMake в APK.

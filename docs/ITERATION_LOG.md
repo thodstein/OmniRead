@@ -16,6 +16,18 @@
 
 ---
 
+## v1.4.0 — Итерация 9 (2027-01-02)
+
+**Сделано:**
+- Python разрешён в инструментах: AGENTS.md (правило 3), `.agent/rules/01-no-python-no-gms.md`, Rust `omni-guard` (удалены Python-проверки, release `opt-level=1`/`lto=false`), добавлены `tools/update_donors.py` (pinned extras + интеграция + lock + check/status/sync) и `tools/fetch_models.py` (SHA-256, tar.bz2).
+- Конвейер интеграции доноров: `tools/donor_integration.json` + `third_party/integration.lock.json`; foliate-js (17 файлов), sqlite-vec (8 файлов), SQLite amalgamation 3.46.1 (3 файла, SHA-256 pinned) — 28 файлов под контролем хешей; `python tools/update_donors.py --check` PASS.
+- `libomniread_sqlitevec.so` (CMake/NDK): SQLite + sqlite-vec + JNI (`sqlite_vec_jni.cpp`), Kotlin `NativeVecBridge`/`NativeVecIndex` (persistent vec0 `vec_items`), поиск в UI использует нативный индекс и показывает `vec_version`/SQLite/расстояния.
+- SQLCipher: `net.zetetic:sqlcipher-android:4.7.2` + `androidx.sqlite:sqlite`, `HiddenShelfDb` (PRAGMA cipher_version, таблица hidden_books, проверка заголовка файла), панель «Скрытая полка (SQLCipher + биометрия)».
+- Android Auto TTS: `ReaderMediaService` синтезирует главы через Android TextToSpeech в WAV и отдаёт playable MediaItem `chapter:N` для ExoPlayer.
+- Гейты: `./gradlew test :app:assembleFullDebug` — все тесты зелёные; APK с `libomniread_native.so`, `libomniread_sqlitevec.so`, `libsqlcipher.so`; `policy-guard.sh` PASS (669 файлов); `test-apis.sh` PASS (13 API); `verify-assets.sh` PASS (34); `update_donors.py --check` PASS (3 донора/28 файлов).
+
+---
+
 ## v1.3.0 — Итерация 8 (2027-01-01)
 
 **Сделано:**

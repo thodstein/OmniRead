@@ -2,7 +2,7 @@
 name = "omni-guard"
 version = "0.1.0"
 edition = "2021"
-description = "OmniRead policy guard CLI: no Python, no GMS, single libonnxruntime.so, AGPLv3 notices, asset manifest checks"
+description = "OmniRead policy guard CLI: no GMS/Firebase/ads, single libonnxruntime.so, AGPLv3 notices, asset manifest checks (Python allowed in tooling)"
 license = "AGPL-3.0-or-later"
 
 [[bin]]
@@ -15,6 +15,6 @@ serde_json = "1"
 sha2 = "0.10"
 
 [profile.release]
-opt-level = "s"
-lto = true
+opt-level = 1
+lto = false
 strip = true

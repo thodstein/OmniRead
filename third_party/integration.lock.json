@@ -1,0 +1,138 @@
+{
+  "integrations": {
+    "foliate-js": {
+      "files": {
+        "LICENSE": {
+          "bytes": 1091,
+          "sha256": "0740957f70db5da0a21f4332abca301b4dfe038970af398db70c7990173bc74d"
+        },
+        "README.md": {
+          "bytes": 23202,
+          "sha256": "c01def271fa9d935aca41396d91d306d7883265e6c0a4b75b0879dbcbb3de79c"
+        },
+        "comic-book.js": {
+          "bytes": 1856,
+          "sha256": "3f93789c052fca6e325a5788ba9f6d19334d5db1f45d55ab2ef1bf4fa3524ab4"
+        },
+        "epub.js": {
+          "bytes": 44768,
+          "sha256": "cd3858a2171231c94b05e73d8d4c1e7de60d726312540724ab04e74868a2edf8"
+        },
+        "epubcfi.js": {
+          "bytes": 13233,
+          "sha256": "e1a688ad5c84bf31f33cef467f92c7a6d060a0f17ec37c1d3c048e9c7b1cf645"
+        },
+        "fb2.js": {
+          "bytes": 12633,
+          "sha256": "cca9c68e0504d7b69c669939d71fcb9b152f393eeb63b68ea4bc1d03869da37a"
+        },
+        "fixed-layout.js": {
+          "bytes": 12327,
+          "sha256": "fca458178b49ee77be50a2d09fe3e68f891733745e9b72ca529ba310312bab3b"
+        },
+        "mobi.js": {
+          "bytes": 48954,
+          "sha256": "a3997d1079bf1f19c7a5d015fed62d00b220652334101e9a87dceebbeeb00c23"
+        },
+        "overlayer.js": {
+          "bytes": 7226,
+          "sha256": "9fd0b8338daa2ccc0aea27cc8ac212581dd44dba427491a0ea82ba609b827225"
+        },
+        "paginator.js": {
+          "bytes": 45352,
+          "sha256": "81ed6ba98e0b1555476a7be9c6021266f5e9e001cbdbc77db6c6ccf2d40fa725"
+        },
+        "progress.js": {
+          "bytes": 4368,
+          "sha256": "2997f57bd3e8d28cef20a6c4cb269295737e87a8695676583664bf6f99b38a7c"
+        },
+        "search.js": {
+          "bytes": 5781,
+          "sha256": "2904a88de33c2d28fde57409b40cfcecedcd8442089933828e21ce8489113d45"
+        },
+        "text-walker.js": {
+          "bytes": 1531,
+          "sha256": "4ad740ab6142b5be428700ef4d270253cef6649cf6e047ae7d2698a7aec65e92"
+        },
+        "tts.js": {
+          "bytes": 9846,
+          "sha256": "996915d26919fa8930e974e4b8f0c31e182b49adede46cb9c68936de65b3b92c"
+        },
+        "vendor/fflate.js": {
+          "bytes": 3858,
+          "sha256": "a7c404a31e806c9079fd84c5eb76d5f6c03f70d82583a043c292de84edce6aa3"
+        },
+        "vendor/zip.js": {
+          "bytes": 36513,
+          "sha256": "0550b9f155506a214796e14ff0be5fd24a2a3d9b0f712161975087cf2396ad46"
+        },
+        "view.js": {
+          "bytes": 23447,
+          "sha256": "9560990d1b903d091b18614c6b48e3bbd64b8c074ea1f3182345cd27452d31c6"
+        }
+      },
+      "pin": "78914aef4466eb960965702401634c2cb348e9b1",
+      "source": "third_party/foliate-js",
+      "target": "server/omnisync-server/src/main/resources/web/foliate"
+    },
+    "sqlite-amalgamation": {
+      "files": {
+        "sqlite3.c": {
+          "bytes": 9089564,
+          "sha256": "6c35bc5f7f85eac9c49928bacbb02bb694b547aabf69197e058cca245ad80e83"
+        },
+        "sqlite3.h": {
+          "bytes": 644069,
+          "sha256": "89b62c671c5964e137409ce034941b7b05a3af2c9875aba41f47f9483d0c2515"
+        },
+        "sqlite3ext.h": {
+          "bytes": 38149,
+          "sha256": "b184dd1586d935133d37ad76fa353faf0a1021ff2fdedeedcc3498fff74bbb94"
+        }
+      },
+      "pin": "",
+      "source": "third_party/sqlite",
+      "target": "app/src/main/cpp/third_party/sqlite"
+    },
+    "sqlite-vec": {
+      "files": {
+        "LICENSE-APACHE": {
+          "bytes": 11132,
+          "sha256": "a71350041b24fe07bf85a941695e2f9956dcb9b35268570427ff2cc6e27e78e7"
+        },
+        "LICENSE-MIT": {
+          "bytes": 1089,
+          "sha256": "2c626e810303e9c15a722b6cfbcc119fcd0d007c17b946812a458a68034cbdbc"
+        },
+        "sqlite-vec-diskann.c": {
+          "bytes": 64430,
+          "sha256": "eba84318f6a0c43ecacc9769bf967af345791760e1eebb8ad3b200ea0a7afbc7"
+        },
+        "sqlite-vec-ivf-kmeans.c": {
+          "bytes": 5890,
+          "sha256": "50cd3ecc0fd0b5b75900821e2b9d1a4d1157da589c39bd1faa8749e047d8fc14"
+        },
+        "sqlite-vec-ivf.c": {
+          "bytes": 57936,
+          "sha256": "0506a3c493990eb80466ae8c0fdcf1e3fa4b63955713c053e7350b7451ec7c39"
+        },
+        "sqlite-vec-rescore.c": {
+          "bytes": 23230,
+          "sha256": "06f26bb3c51ea4c51fbae2011a47c06440f2c1d43820a6eb65732476abc3450c"
+        },
+        "sqlite-vec.c": {
+          "bytes": 356245,
+          "sha256": "cc38fd13c090cc0fcb150202641009d6516412666872478757434b25f05d9589"
+        },
+        "sqlite-vec.h": {
+          "bytes": 825,
+          "sha256": "bed06c780acb2ffc7f68fe8a8fdcde317bd97746b7f8d153f1e03a8d9eceb212"
+        }
+      },
+      "pin": "04d28bd21773981e2d266bbf6aa4efbd011eb4f6",
+      "source": "third_party/sqlite-vec",
+      "target": "app/src/main/cpp/third_party/sqlite_vec"
+    }
+  },
+  "schema": 1
+}

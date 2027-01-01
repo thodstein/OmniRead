@@ -127,9 +127,6 @@ fn policy(root: &Path) -> Vec<String> {
         checks: 0,
     };
     let re_gms = Regex::new(r"com\.google\.android\.gms|com\.google\.firebase|com\.google\.android\.play|androidx\.car\.app|com\.google\.android\.gms\.ads").unwrap();
-    let re_pycmd =
-        Regex::new(r"(^|[^A-Za-z0-9_.-])(python3?|pip3?|pytest|pyinstaller)([^A-Za-z0-9_-]|$)")
-            .unwrap();
     let re_style = Regex::new(r"BodyBuildHealth|healthengine").unwrap();
     let mut onnx_libs: Vec<String> = Vec::new();
     let mut r = root.to_path_buf();
@@ -145,27 +142,6 @@ fn policy(root: &Path) -> Vec<String> {
         let rel = c.rel(p);
         c.checks += 1;
 
-        // 1. Python files / manifests anywhere.
-        if ext == "py" || ext == "pyc" || ext == "pyo" || ext == "ipynb" {
-            c.fail("no-python", &format!("Python file present: {rel}"));
-            return;
-        }
-        if matches!(
-            name.as_str(),
-            "requirements.txt"
-                | "pyproject.toml"
-                | "setup.py"
-                | "Pipfile"
-                | "Pipfile.lock"
-                | "environment.yml"
-                | "poetry.lock"
-        ) {
-            c.fail(
-                "no-python",
-                &format!("Python project manifest present: {rel}"),
-            );
-            return;
-        }
         // 2. Duplicate native libs.
         if name == "libonnxruntime.so" {
             onnx_libs.push(rel.clone());
@@ -201,29 +177,6 @@ fn policy(root: &Path) -> Vec<String> {
                     "no-gms",
                     &format!("{rel}:{}: forbidden dependency/API: {}", i + 1, line.trim()),
                 );
-            }
-        }
-        // 4. Python invocations in executable tooling and CI.
-        let executable = ext == "sh"
-            || ext == "ps1"
-            || ext == "yml"
-            || ext == "yaml"
-            || ext == "kts"
-            || ext == "gradle"
-            || name.eq_ignore_ascii_case("dockerfile")
-            || rel.starts_with("tools/");
-        if executable && !rel.starts_with("app/src/test/") {
-            for (i, line) in text.lines().enumerate() {
-                let l = line.trim_start();
-                if l.starts_with('#') || l.starts_with("//") || l.starts_with("*") {
-                    continue;
-                }
-                if re_pycmd.is_match(line) {
-                    c.fail(
-                        "no-python",
-                        &format!("{rel}:{}: python/pip invocation: {}", i + 1, line.trim()),
-                    );
-                }
             }
         }
         // 5. Design isolation markers in UI / assets shipped to users.

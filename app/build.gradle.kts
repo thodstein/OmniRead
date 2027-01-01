@@ -130,6 +130,8 @@ dependencies {
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.biometric)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }

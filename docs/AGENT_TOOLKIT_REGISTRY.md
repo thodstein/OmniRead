@@ -62,6 +62,8 @@
 | 11  | `gradle/libs.versions.toml` + detekt/ktlint          | Gradle Kotlin DSL              | готово | Единый каталог версий, статический анализ                                                                 |
 | 12  | `.agent/mcp_config.json` + CLI-конфиг                | JSON + gh/git/adb              | готово | Конфигурация CLI/MCP среды (без проприетарных и Python-серверов)                                          |
 | 13  | `tools/setup-signing.sh` + `.ps1`                    | Bash/PowerShell + keytool + gh | готово | Единый `omniread-release.jks`, 4 секрета GitHub, `app/signing-fingerprint.txt`                            |
+| 14  | `tools/update_donors.py` | Python 3 (stdlib) | готово | Интеграция/обновление доноров: pinned extras + SHA-256, copy по `donor_integration.json`, `integration.lock.json`, `--check` |
+| 15  | `tools/fetch_models.py` | Python 3 (stdlib) | готово | Загрузка моделей из `models_manifest.json` с SHA-256 и распаковкой `.tar.bz2` |
 
 ## 5. Дополнительные инструменты
 
@@ -92,6 +94,8 @@
 | (движок карточек, фича #30) | `core/quote-cards` | Quote Cards Studio: SVG 1080×1350, 5 тем, автоподбор кегля, share-текст | `QuoteCardsTest` (5) |
 | (скрытая полка, фича #18) | `core/hidden-shelf` | Argon2id + XChaCha20-Poly1305 AEAD-хранилище `HiddenShelfFile`; UI открывается по BiometricPrompt | `HiddenShelfTest` (4) |
 | (нативный мост) | `app/src/main/cpp` + `NativeBridge` | NDK/JNI `libomniread_native.so`: murmur3, cosine, version; JVM-fallback | `NativeBridgeTest` (2) |
+| (нативный векторный индекс) | `app/src/main/cpp` + `NativeVecBridge` | `libomniread_sqlitevec.so`: SQLite 3.46.1 + sqlite-vec (vec0), JNI `NativeVecBridge`/`NativeVecIndex` | сборка APK + UI-поиск |
+| (шифрованная полка) | `app/.../reader/HiddenShelfDb.kt` | SQLCipher 4.7.2 (`hidden_shelf.db`, `PRAGMA cipher_version`) + BiometricPrompt | сборка APK |
 | (вендоренный веб-рендер) | `server/.../resources/web/foliate` | foliate-js (MIT, pin 78914aef) + `/foliate` + `/api/books/{id}/raw` | `LanReaderTest` + сборка сервера |
 
 ## 6. Ревизия среды и плагинов (Шаг 0.2)

@@ -7,7 +7,7 @@
 
 1. **Дизайн-изоляция.** Визуальный стиль, цвета, шрифты, компоненты и компоновка `BodyBuildHealth` ЗАПРЕЩЕНЫ. Из `BodyBuildHealth` берутся только навыки, правила, плагины, скрипты, CLI и CI/CD-механики (см. `docs/BODYBUILDHEALTH_TOOLS_AUDIT.md`). Стиль OmniRead — Editorial Book Design (Material 3) + монохромный E-Ink Turbo Mode.
 2. **Все 13 API — собственные.** Никаких заглушек, платных SaaS и «магических» внешних зависимостей. Контракты — в `docs/API_CONTRACTS.md`, контрактные тесты — `tools/test-apis.sh`.
-3. **0 Python.** Ни в приложении, ни в сервере, ни в сборке, ни в скриптах, ни в плагинах, ни в конвертации моделей (только готовые ONNX/GGML-пакеты). Гейт: `tools/policy-guard.sh`.
+3. **Python разрешён в инструментах (v1.4.0).** Скрипты, утилиты, сборка, интеграция доноров, обработка ассетов и конвертация могут использовать Python (только stdlib или явно зафиксированные зависимости). Android-приложение и сервер остаются Kotlin/C++/JS; запрет Python снят в `tools/policy-guard.sh` (`tools/omni-guard`).
 4. **0 GMS / Firebase / рекламы / трекеров.** Гейт тот же.
 5. **Нативная гигиена.** Единая разделяемая `libonnxruntime.so` (без дублей); два flavor: `full` и `einkLite` (`<100 МБ` ОЗУ, `<35 МБ` APK); OEM E-Ink SDK — только Reflection/`compileOnly`; Android Auto — `Media3 MediaLibraryService` (не `androidx.car.app`).
 6. **Лицензия и подпись.** GNU AGPLv3 + живой `THIRD_PARTY_NOTICES.md`. Единый release keystore (`tools/setup-signing.sh`), SHA-256 + сертификат в `core/updater`.

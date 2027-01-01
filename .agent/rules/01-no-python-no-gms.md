@@ -1,7 +1,7 @@
-# Правило 01 — 0 Python, 0 GMS, 0 Firebase, 0 трекеров
+# Правило 01 — Python разрешён в инструментах, 0 GMS, 0 Firebase, 0 рекламы
 
-- Python запрещён везде: `.py`, `requirements.txt`, `pyproject.toml`, вызовы `python`/`python3`/`pip` в скриптах, workflow, Gradle-задачах, Dockerfile, плагинах.
-- Разрешённые языки: Kotlin (Compose/Coroutines/Ktor/Glance), C/C++ (NDK/JNI), Rust (UniFFI/CLI), Gradle Kotlin DSL, Bash, PowerShell, GitHub Actions YAML, JavaScript/HTML только для встроенного LAN Web-Reader (`foliate-js` и обвязка), Node допустим только как dev-инструмент для guard-обвязок (не в горячем пути продукта).
-- Запрещены зависимости: `com.google.android.gms`, `com.google.firebase`, `com.google.android.play`, рекламные/аналитические SDK (`com.google.android.gms.ads`, Adjust, AppsFlyer, Facebook, Yandex Ads, `androidx.car.app`).
-- Исключение для моделей: только готовые предконвертированные ONNX/GGML-пакеты; никакой конвертации весов скриптами на Python.
-- Гейт: `tools/policy-guard.sh` (Bash) / `tools/omni-guard` (Rust) / задача `./gradlew policyGuard`.
+- Python (v1.4.0+): разрешён для скриптов, утилит, сборки, интеграции доноров, обработки ассетов и конвертации (`tools/*.py`, CI-шаги). Приложение и сервер остаются Kotlin/C++/JS.
+- Допустимые технологии: Kotlin (Compose/Coroutines/Ktor/Glance), C/C++ (NDK/JNI), Rust (UniFFI/CLI), Gradle Kotlin DSL, Bash, PowerShell, Python, GitHub Actions YAML, JavaScript/HTML для LAN Web-Reader.
+- Запрещённые зависимости: `com.google.android.gms`, `com.google.firebase`, `com.google.android.play`, реклама/трекеры (`com.google.android.gms.ads`, Adjust, AppsFlyer, Facebook, Yandex Ads, `androidx.car.app`).
+- Исключения для моделей: только готовые предобученные ONNX/GGML-пакеты; доступен любой открытый ресурс с атрибуцией в `THIRD_PARTY_NOTICES.md`.
+- Гейт: `tools/policy-guard.sh` (Bash) / `tools/omni-guard` (Rust) — проверяет отсутствие GMS/Firebase/рекламы, дизайн-изоляцию, лицензии и ассеты.

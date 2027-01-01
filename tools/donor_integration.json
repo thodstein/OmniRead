@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "integrations": [
+    {
+      "id": "foliate-js",
+      "source": "third_party/foliate-js",
+      "target": "server/omnisync-server/src/main/resources/web/foliate",
+      "files": [
+        "epub.js",
+        "epubcfi.js",
+        "fb2.js",
+        "fixed-layout.js",
+        "comic-book.js",
+        "mobi.js",
+        "overlayer.js",
+        "paginator.js",
+        "progress.js",
+        "search.js",
+        "text-walker.js",
+        "tts.js",
+        "view.js",
+        "vendor/fflate.js",
+        "vendor/zip.js",
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "sqlite-vec",
+      "source": "third_party/sqlite-vec",
+      "target": "app/src/main/cpp/third_party/sqlite_vec",
+      "files": [
+        "sqlite-vec.c",
+        "sqlite-vec.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "sqlite-vec-diskann.c",
+        "sqlite-vec-ivf-kmeans.c",
+        "sqlite-vec-ivf.c",
+        "sqlite-vec-rescore.c"
+      ]
+    },
+    {
+      "id": "sqlite-amalgamation",
+      "source": "third_party/sqlite",
+      "target": "app/src/main/cpp/third_party/sqlite",
+      "files": [
+        "sqlite3.c",
+        "sqlite3.h",
+        "sqlite3ext.h"
+      ]
+    }
+  ],
+  "pinned_extras": [
+    {
+      "name": "sqlite-amalgamation-3460100",
+      "url": "https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip",
+      "sha256": "77823cb110929c2bcb0f5d48e4833b5c59a8a6e40cdea3936b99e199dbbe5784",
+      "dest": "third_party/sqlite",
+      "members": [
+        "sqlite3.c",
+        "sqlite3.h",
+        "sqlite3ext.h"
+      ]
+    }
+  ]
+}

@@ -59,3 +59,10 @@
 - **Legado (GPL-3.0)** — правила `ruleSearch` применяются к реальной HTML-выдаче (`LegadoRuleEngine.search`), блоки делятся по `bookList` с учётом классов.
 - **freeLib-Web / INPX** — пользовательский `.inpx` выбирается через SAF-пикер и ищется `InpxIndex`; скачанные OPDS/Legado книги сохраняются в `filesDir/books` и видны в библиотеке.
 - **Android NDK/JNI аналоги (libsodium/whisper.cpp подход)** — минимальный C++ JNI-мост `libomniread_native.so` (MurmurHash3/cosine) собирается CMake в APK.
+
+## Дополнение v1.4.0
+
+- **sqlite-vec (MIT/Apache-2.0)** — слинкован в NDK-библиотеку `libomniread_sqlitevec.so` вместе с SQLite 3.46.1; JNI-обёртка `NativeVecBridge`/`NativeVecIndex`, таблица `vec0`, поиск по главам в UI.
+- **SQLCipher for Android (BSD-3-Clause)** — заменил самописный AEAD-контейнер в UI скрытой полки: `HiddenShelfDb`, `PRAGMA cipher_version`, проверка заголовка файла (не `SQLite format 3`).
+- **Android TextToSpeech (Media3/Android Auto)** — TTS-озвучка глав в `ReaderMediaService` (WAV-файлы для ExoPlayer).
+- **Python-инструментарий** — `tools/update_donors.py` и `tools/fetch_models.py` (stdlib) для воспроизводимой интеграции доноров и загрузки моделей.

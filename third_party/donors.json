@@ -102,7 +102,9 @@
         "fb2.js",
         "comic-book.js",
         "pdf.js",
-        "vendor/"
+        "vendor/",
+        "epubcfi.js",
+        "text-walker.js"
       ],
       "mode": "sparse",
       "commit": "78914aef4466eb960965702401634c2cb348e9b1"

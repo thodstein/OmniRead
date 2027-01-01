@@ -70,3 +70,12 @@ Only engineering skills/tooling ideas were taken from BodyBuildHealth; none of i
 | 52 | sqlite-vec (pin 04d28bd2, MIT/Apache-2.0) | MIT OR Apache-2.0 | Вендорен исходник `third_party/sqlite-vec/sqlite-vec.c`; пока не слинкован в APK | https://github.com/asg017/sqlite-vec |
 
 Quote Cards Studio (`core/quote-cards`), скрытая полка (`core/hidden-shelf`, XChaCha20-Poly1305 AEAD), LAN Web-Reader (`web/index.html`, `reader.js`, `reader.css`), EPUB3-конвертер (`BookWriter`) и NDK-мост (`libomniread_native.so`, MurmurHash3/cosine) — собственная реализация OmniRead. Анализ аналогов: `docs/OPENSOURCE_ANALOGS_v1.1.md`.
+
+## Дополнение v1.4.0 (интегрированные доноры и инструменты)
+
+- **460 SQLite** (public domain) — амальгамация 3.46.1 (`sqlite3.c/h`, `sqlite3ext.h`) скачивается `tools/update_donors.py` по pinned URL с SHA-256 и компилируется в `libomniread_sqlitevec.so`.
+- **sqlite-vec** (MIT OR Apache-2.0, pin `04d28bd2`) — 8 файлов (`sqlite-vec.c`, `diskann/ivf/rescore`, `sqlite-vec.h`, лицензии) интегрированы в `app/src/main/cpp/third_party/sqlite_vec` и слинкованы в `libomniread_sqlitevec.so` (JNI: `NativeVecBridge`/`NativeVecIndex`).
+- **foliate-js** (MIT, pin `78914aef`) — 17 файлов в `server/omnisync-server/src/main/resources/web/foliate` (страницы `/foliate`).
+- **SQLCipher for Android** (BSD-3-Clause, `net.zetetic:sqlcipher-android:4.7.2`) — шифрованная база скрытой полки (`libsqlcipher.so`).
+- **Python-инструменты OmniRead** (`tools/update_donors.py`, `tools/fetch_models.py`) — собственная реализация (Python разрешён в инструментах с v1.4.0, см. AGENTS.md).
+- Хеши интегрированных файлов: `third_party/integration.lock.json`; управление: `python tools/update_donors.py --all`.
